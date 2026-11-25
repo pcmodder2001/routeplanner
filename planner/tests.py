@@ -14,7 +14,9 @@ from planner.bulk_parse import (
     parse_work_type,
 )
 from planner.models import Job
+from planner.obas import parse_exchange_lines
 from planner.payslip import parse_payslip, reconcile_payslip
+from planner.yorkshire import filter_yorkshire_exchanges, yorkshire_exchanges
 
 SAMPLE = """
 Jin no: YO-MY5699295
@@ -614,3 +616,52 @@ class PayslipTests(SimpleTestCase):
         result = reconcile_payslip('   \n', [])
         self.assertFalse(result['ok'])
         self.assertIn('No payment lines', result['error'])
+
+
+class ObasParseTests(SimpleTestCase):
+    def test_one_name_per_line_with_optional_note(self):
+        rows, errors = parse_exchange_lines(
+            """
+            Halifax
+            Bradford | north
+            # skip me
+
+            Huddersfield\twest
+            halifax
+            """
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            rows,
+            [
+                {'name': 'Halifax', 'notes': ''},
+                {'name': 'Bradford', 'notes': 'north'},
+                {'name': 'Huddersfield', 'notes': 'west'},
+            ],
+        )
+
+    def test_blank_paste(self):
+        rows, errors = parse_exchange_lines('  \n# comment\n')
+        self.assertEqual(rows, [])
+        self.assertEqual(errors, [])
+
+
+class YorkshireExchangeTests(SimpleTestCase):
+    def test_yorkshire_list_includes_known_exchanges(self):
+        rows = yorkshire_exchanges()
+        by_name = {row['name']: row for row in rows}
+        self.assertGreater(len(rows), 250)
+        self.assertEqual(len(by_name), len(rows))
+        self.assertEqual(by_name['Halifax']['code'], 'MYHAL')
+        self.assertEqual(by_name['Halifax']['std'], '01422')
+        self.assertEqual(by_name['Hebden Bridge']['area'], 'Halifax')
+        self.assertEqual(by_name['Richmond']['area'], 'Richmond')
+        self.assertEqual(by_name['Richmond']['std'], '01748')
+
+    def test_filter_needs_an_area_or_search(self):
+        self.assertEqual(filter_yorkshire_exchanges(), [])
+        halifax = filter_yorkshire_exchanges('Halifax')
+        self.assertTrue(any(row['name'] == 'Hebden Bridge' for row in halifax))
+        self.assertTrue(all(row['area'] == 'Halifax' for row in halifax))
+        found = filter_yorkshire_exchanges('', 'myhal')
+        self.assertEqual([row['name'] for row in found], ['Halifax'])

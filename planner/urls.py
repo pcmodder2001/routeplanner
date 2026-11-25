@@ -39,6 +39,10 @@ urlpatterns = [
     path('plan/', views.plan_route, name='plan_route'),
     path('clear/', views.clear_route, name='clear_route'),
     path('settings/', views.settings_view, name='settings'),
+    path('obas/', views.obas_card, name='obas'),
+    path('obas/add/', views.obas_add, name='obas_add'),
+    path('obas/bulk/', views.obas_bulk, name='obas_bulk'),
+    path('obas/<int:pk>/delete/', views.obas_delete, name='obas_delete'),
     path('earnings/check/', views.payslip_check, name='payslip_check'),
     path('earnings/', views.earnings_view, name='earnings'),
 ]

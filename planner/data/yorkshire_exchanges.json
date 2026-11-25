@@ -1,0 +1,1916 @@
+[
+  {
+    "name": "Barnsley",
+    "code": "SLBY",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Cudworth",
+    "code": "SLCUD",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Darton",
+    "code": "SLDR",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Hoyland",
+    "code": "SLHY",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Penistone",
+    "code": "SLPN",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Royston",
+    "code": "SLRY",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Silkstone",
+    "code": "SLSKT",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Wombwell",
+    "code": "SLWL",
+    "area": "Barnsley",
+    "std": "01226"
+  },
+  {
+    "name": "Bedale",
+    "code": "NEBDL",
+    "area": "Bedale",
+    "std": "01677"
+  },
+  {
+    "name": "Constable Burton",
+    "code": "NECBN",
+    "area": "Bedale",
+    "std": "01677"
+  },
+  {
+    "name": "Jervaulx",
+    "code": "NEJV",
+    "area": "Bedale",
+    "std": "01677"
+  },
+  {
+    "name": "Well",
+    "code": "NEWLL",
+    "area": "Bedale",
+    "std": "01677"
+  },
+  {
+    "name": "Bingley",
+    "code": "MYBIN",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Bradford",
+    "code": "MYBD",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Cleckheaton",
+    "code": "MYCLE",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Dudley Hill",
+    "code": "MYDUD",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Horton Bank",
+    "code": "MYHBK",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Idle",
+    "code": "MYIDL",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Laisterdyke",
+    "code": "MYLAI",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Low Moor",
+    "code": "MYLOW",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Manningham",
+    "code": "MYMAN",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Queensbury",
+    "code": "MYQUE",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Shipley",
+    "code": "MYSHI",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Thornton",
+    "code": "MYTHT",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Undercliffe",
+    "code": "MYUND",
+    "area": "Bradford",
+    "std": "01274"
+  },
+  {
+    "name": "Beeford",
+    "code": "MYBEE",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Bridlington",
+    "code": "MYBNN",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Burton Agnes",
+    "code": "MYBAG",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Flamborough",
+    "code": "MYFLM",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Kilham",
+    "code": "MYKIL",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Skipsea",
+    "code": "MYSKS",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Thwing (Wold Newton)",
+    "code": "MYTHW",
+    "area": "Bridlington",
+    "std": "01262"
+  },
+  {
+    "name": "Adwick-le-Street",
+    "code": "SLADK",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Armthorpe",
+    "code": "SLARM",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Askern",
+    "code": "SLASK",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Balby",
+    "code": "SLBAL",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Barnby Dun",
+    "code": "SLBYD",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Bawtry",
+    "code": "SLBAW",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Bentley",
+    "code": "SLBEN",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Cantley",
+    "code": "SLCLY",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Doncaster",
+    "code": "SLDC",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Doncaster North",
+    "code": "SLDCN",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Finningley",
+    "code": "SLFGY",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Hatfield Woodhouse",
+    "code": "SLHTW",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Rossington",
+    "code": "SLRSN",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Tickhill",
+    "code": "SLTKL",
+    "area": "Doncaster",
+    "std": "01302"
+  },
+  {
+    "name": "Driffield",
+    "code": "MYDFF",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Huggate",
+    "code": "MYHUG",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Langtoft",
+    "code": "MYLAN",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Middleton-on-the-Wolds",
+    "code": "MYMID",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Tibthorpe",
+    "code": "MYTIB",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Watton",
+    "code": "MYWAT",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Wetwang",
+    "code": "MYWEW",
+    "area": "Driffield",
+    "std": "01377"
+  },
+  {
+    "name": "Brandsby",
+    "code": "MYBBY",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Coxwold",
+    "code": "MYCOX",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Easingwold",
+    "code": "MYEAO",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Linton on Ouse",
+    "code": "MYLIN",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Stillington",
+    "code": "MYSTI",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Tollerton",
+    "code": "MYTOL",
+    "area": "Easingwold",
+    "std": "01347"
+  },
+  {
+    "name": "Goole",
+    "code": "MYGOO",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Rawcliffe",
+    "code": "MYRWC",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Reedness",
+    "code": "MYREE",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Snaith",
+    "code": "MYSNH",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Sykehouse",
+    "code": "MYSYK",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Thorne",
+    "code": "MYTHN",
+    "area": "Goole",
+    "std": "01405"
+  },
+  {
+    "name": "Addingham",
+    "code": "MYADD",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Blubberhouses",
+    "code": "MYBLU",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Burley-in-Wharfedale",
+    "code": "MYBRW",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Guiseley",
+    "code": "MYGUI",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Ilkley",
+    "code": "MYILL",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Otley",
+    "code": "MYOTL",
+    "area": "Guiseley",
+    "std": "01943"
+  },
+  {
+    "name": "Calder Valley",
+    "code": "MYCAL",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Elland",
+    "code": "MYELL",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Halifax",
+    "code": "MYHAL",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Hebden Bridge",
+    "code": "MYHEB",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Hipperholme",
+    "code": "MYHIP",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Illingworth",
+    "code": "MYILL",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Ripponden",
+    "code": "MYRPP",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Sowerby Bridge",
+    "code": "MYSOW",
+    "area": "Halifax",
+    "std": "01422"
+  },
+  {
+    "name": "Birstwith",
+    "code": "MYBIR",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Boroughbridge",
+    "code": "MYBOR",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Copgrove",
+    "code": "MYCOP",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Darley",
+    "code": "MYDAR",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Green Hammerton",
+    "code": "MYGRE",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Harrogate Spa",
+    "code": "MYHGT",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Helperby",
+    "code": "MYHLP",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Huby",
+    "code": "MYHUB",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Knaresborough",
+    "code": "MYKNA",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Oatlands Mount",
+    "code": "MYOAT",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Pateley Bridge",
+    "code": "MYPBG",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Ramsgill Dale",
+    "code": "MYRAM",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Starbeck",
+    "code": "MYSRB",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Tockwith",
+    "code": "MYTOC",
+    "area": "Harrogate",
+    "std": "01423"
+  },
+  {
+    "name": "Ampleforth",
+    "code": "MYAMP",
+    "area": "Helmsley",
+    "std": "01439"
+  },
+  {
+    "name": "Bilsdale",
+    "code": "MYBIL",
+    "area": "Helmsley",
+    "std": "01439"
+  },
+  {
+    "name": "Helmsley",
+    "code": "MYHLM",
+    "area": "Helmsley",
+    "std": "01439"
+  },
+  {
+    "name": "Nunnington",
+    "code": "MYNUN",
+    "area": "Helmsley",
+    "std": "01439"
+  },
+  {
+    "name": "Aldbrough",
+    "code": "MYALD",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Burton Pidsea",
+    "code": "MYBPI",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Hornsea",
+    "code": "MYHNS",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Keyingham (Camerton)",
+    "code": "MYKEY",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Leconfield",
+    "code": "MYLEC",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Leven",
+    "code": "MYLEV",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Patrington",
+    "code": "MYPTN",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Patrington f ormer",
+    "code": "MYPTN",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Skirlaugh",
+    "code": "MYSKR",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Spurn Point (Easington)",
+    "code": "MYSPU",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Withernsea",
+    "code": "MYWIT",
+    "area": "Hornsea",
+    "std": "01964"
+  },
+  {
+    "name": "Brighouse",
+    "code": "MYBRG",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Holmfirth",
+    "code": "MYHMF",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Honley",
+    "code": "MYHON",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Huddersfield",
+    "code": "MYHUD",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Kirkburton",
+    "code": "MYKKB",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Meltham",
+    "code": "MYMTH",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Milnsbridge",
+    "code": "MYMIL",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Skelmanthorpe",
+    "code": "MYSKE",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Slaithwaite",
+    "code": "MYSLA",
+    "area": "Huddersfield",
+    "std": "01484"
+  },
+  {
+    "name": "Anson",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Beverley",
+    "code": "KCBVRLY",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Bilton",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Bransholme",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Brough",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Cottingham",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Ferriby",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hedon",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hessle",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hull Civic",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hull East",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hull Newland",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hull North",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Hull West",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Kirk Ella",
+    "code": "",
+    "area": "Hull",
+    "std": "01482"
+  },
+  {
+    "name": "Cross Hills",
+    "code": "MYCSH",
+    "area": "Keighley",
+    "std": "01535"
+  },
+  {
+    "name": "Cullingworth",
+    "code": "MYCUL",
+    "area": "Keighley",
+    "std": "01535"
+  },
+  {
+    "name": "Haworth",
+    "code": "MYHAW",
+    "area": "Keighley",
+    "std": "01535"
+  },
+  {
+    "name": "Keighley",
+    "code": "MYKEI",
+    "area": "Keighley",
+    "std": "01535"
+  },
+  {
+    "name": "Steeton",
+    "code": "MYSTE",
+    "area": "Keighley",
+    "std": "01535"
+  },
+  {
+    "name": "Adel",
+    "code": "MYADE",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Armley",
+    "code": "MYARM",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Arthington",
+    "code": "MYART",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Barwick in Elmet",
+    "code": "MYBKE",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Chapeltown",
+    "code": "MYCHA",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Crossgates",
+    "code": "MYCSG",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Drighlington",
+    "code": "MYDLT",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Garforth",
+    "code": "MYGRF",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Harehills",
+    "code": "MYHHL",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Harewood",
+    "code": "MYHRW",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Headingley",
+    "code": "MYHEA",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Horsforth",
+    "code": "MYHSF",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Hunslet",
+    "code": "MYHLT",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Leeds (Basinghall)",
+    "code": "MYLS",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Leeds (Westgate)",
+    "code": "MYLW",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Moortown",
+    "code": "MYMOO",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Morley",
+    "code": "MYMOR",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Pudsey",
+    "code": "MYPUD",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Rawdon",
+    "code": "MYRWD",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Rothwell",
+    "code": "MYROT",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Seacroft",
+    "code": "MYSEA",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Thorner",
+    "code": "MYTHR",
+    "area": "Leeds",
+    "std": "0113"
+  },
+  {
+    "name": "Aysgarth",
+    "code": "NEASG",
+    "area": "Leyburn",
+    "std": "01969"
+  },
+  {
+    "name": "Bainbridge",
+    "code": "NEBNG",
+    "area": "Leyburn",
+    "std": "01969"
+  },
+  {
+    "name": "Coverdale",
+    "code": "NECOD",
+    "area": "Leyburn",
+    "std": "01969"
+  },
+  {
+    "name": "Hawes",
+    "code": "NEHAS",
+    "area": "Leyburn",
+    "std": "01969"
+  },
+  {
+    "name": "Leyburn",
+    "code": "NELEB",
+    "area": "Leyburn",
+    "std": "01969"
+  },
+  {
+    "name": "Burythorpe",
+    "code": "MYBYP",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Coneysthorpe",
+    "code": "MYCON",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Hovingham",
+    "code": "MYHOV",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Kirby Misperton",
+    "code": "MYKMP",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Malton",
+    "code": "MYMAL",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Whitwell-on-the-Hill",
+    "code": "MYWOH",
+    "area": "Malton",
+    "std": "01653"
+  },
+  {
+    "name": "Dalton Holme",
+    "code": "MYDAL",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "Eastrington",
+    "code": "MYEAT",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "Gilberdyke",
+    "code": "MYGIL",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "Holme-on-Spalding-Moor",
+    "code": "MYHSM",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "Howden",
+    "code": "MYHOW",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "Market Weighton",
+    "code": "MYMAR",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "North Cave",
+    "code": "MYNCV",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "North Newbald",
+    "code": "MYNND",
+    "area": "Market Weighton",
+    "std": "01430"
+  },
+  {
+    "name": "East Harsley",
+    "code": "NEEHL",
+    "area": "Northallerton",
+    "std": "01609"
+  },
+  {
+    "name": "Great Smeaton",
+    "code": "NEGS",
+    "area": "Northallerton",
+    "std": "01609"
+  },
+  {
+    "name": "Kirby Fleetham",
+    "code": "NEKF",
+    "area": "Northallerton",
+    "std": "01609"
+  },
+  {
+    "name": "Northallerton",
+    "code": "NENA",
+    "area": "Northallerton",
+    "std": "01609"
+  },
+  {
+    "name": "Osmotherley",
+    "code": "NEOM",
+    "area": "Northallerton",
+    "std": "01609"
+  },
+  {
+    "name": "Kirbymoorside",
+    "code": "MYKMS",
+    "area": "Pickering",
+    "std": "01751"
+  },
+  {
+    "name": "Lastingham",
+    "code": "MYLAS",
+    "area": "Pickering",
+    "std": "01751"
+  },
+  {
+    "name": "Lockton",
+    "code": "MYLOC",
+    "area": "Pickering",
+    "std": "01751"
+  },
+  {
+    "name": "Pickering",
+    "code": "MYPIC",
+    "area": "Pickering",
+    "std": "01751"
+  },
+  {
+    "name": "Bishop Wilton",
+    "code": "MYBPW",
+    "area": "Pocklington",
+    "std": "01759"
+  },
+  {
+    "name": "Melbourne",
+    "code": "MYMLB",
+    "area": "Pocklington",
+    "std": "01759"
+  },
+  {
+    "name": "Pocklington",
+    "code": "MYPOC",
+    "area": "Pocklington",
+    "std": "01759"
+  },
+  {
+    "name": "Stamford Bridge",
+    "code": "MYSBG",
+    "area": "Pocklington",
+    "std": "01759"
+  },
+  {
+    "name": "Wilberfoss",
+    "code": "MYWIL",
+    "area": "Pocklington",
+    "std": "01759"
+  },
+  {
+    "name": "Castleford",
+    "code": "MYCAS",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Hemsworth",
+    "code": "MYHMW",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Knottingley",
+    "code": "MYKNO",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Pontefract",
+    "code": "MYPON",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "South Elmsall",
+    "code": "MYSEM",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "South Milford",
+    "code": "MYSML",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Wentbridge",
+    "code": "MYWEN",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Whitley Bridge",
+    "code": "MYWBG",
+    "area": "Pontefract",
+    "std": "01977"
+  },
+  {
+    "name": "Catterick Camp",
+    "code": "NECC",
+    "area": "Richmond",
+    "std": "01748"
+  },
+  {
+    "name": "Gunnerside",
+    "code": "NEGND",
+    "area": "Richmond",
+    "std": "01748"
+  },
+  {
+    "name": "Old Catterick",
+    "code": "NEOC",
+    "area": "Richmond",
+    "std": "01748"
+  },
+  {
+    "name": "Reeth",
+    "code": "NEREH",
+    "area": "Richmond",
+    "std": "01748"
+  },
+  {
+    "name": "Richmond",
+    "code": "NERN",
+    "area": "Richmond",
+    "std": "01748"
+  },
+  {
+    "name": "Bishop Monkton",
+    "code": "MYBPM",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Kirkby Malzeard",
+    "code": "MYKMZ",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Masham",
+    "code": "MYMAS",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Melmerby",
+    "code": "MYMMB",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "North Stainley",
+    "code": "MYNSY",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Ripon",
+    "code": "MYRPN",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Sawley",
+    "code": "MYSAW",
+    "area": "Ripon",
+    "std": "01765"
+  },
+  {
+    "name": "Conisbrough",
+    "code": "SLCBR",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Goldthorpe",
+    "code": "SLGTP",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Maltby",
+    "code": "SLMBY",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Mexborough",
+    "code": "SLMEX",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Parkgate",
+    "code": "SLPKX",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Rawmarsh",
+    "code": "SLRWM",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Rotherham",
+    "code": "SLRH",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Rotherham North",
+    "code": "SLRHN",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Thrybergh",
+    "code": "SLTHY",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Wath Upon Dearne",
+    "code": "SLWTH",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Wickersley",
+    "code": "SLWKZ",
+    "area": "Rotherham",
+    "std": "01709"
+  },
+  {
+    "name": "Cayton Bay",
+    "code": "MYCAY",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Cloughton",
+    "code": "MYCLO",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Filey",
+    "code": "MYFIL",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Hackness",
+    "code": "MYHAC",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Hunmanby",
+    "code": "MYHUM",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Scarborough",
+    "code": "MYSCA",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Snainton",
+    "code": "MYSNN",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "West Ayton",
+    "code": "MYWAY",
+    "area": "Scarborough",
+    "std": "01723"
+  },
+  {
+    "name": "Bubwith",
+    "code": "MYBUB",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Burn",
+    "code": "MYBRN",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Camblesforth",
+    "code": "MYCAM",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Cawood",
+    "code": "MYCAW",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Gateforth",
+    "code": "MYGAT",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Hemingborough",
+    "code": "MYHMB",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Riccall",
+    "code": "MYRIC",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Selby",
+    "code": "MYSEL",
+    "area": "Selby",
+    "std": "01757"
+  },
+  {
+    "name": "Airton",
+    "code": "MYAIR",
+    "area": "Settle",
+    "std": "01729"
+  },
+  {
+    "name": "Hellifield",
+    "code": "MYHLI",
+    "area": "Settle",
+    "std": "01729"
+  },
+  {
+    "name": "Horton in Ribblesdale",
+    "code": "MYHIR",
+    "area": "Settle",
+    "std": "01729"
+  },
+  {
+    "name": "Long Preston",
+    "code": "MYLON",
+    "area": "Settle",
+    "std": "01729"
+  },
+  {
+    "name": "Settle",
+    "code": "MYSET",
+    "area": "Settle",
+    "std": "01729"
+  },
+  {
+    "name": "Aston Common",
+    "code": "SLASC",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Attercliffe",
+    "code": "SLAC",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Beauchief",
+    "code": "SLBC",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Bradfield",
+    "code": "SLBB",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Broomhill",
+    "code": "SLBH",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Ecclesfield",
+    "code": "SLEF",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Greenhill",
+    "code": "SLGL",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "High Green",
+    "code": "SLHYG",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Holmesfield",
+    "code": "SLHD",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Intake",
+    "code": "SLIN",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Meadowhall",
+    "code": "SLMDH",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Mosborough",
+    "code": "SLMOS",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Oughtibridge",
+    "code": "SLOB",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Ranmoor",
+    "code": "SLRN",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Sharrow",
+    "code": "SLSW",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Sheffield Cutler",
+    "code": "SLSF",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Stocksbridge",
+    "code": "SLST",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Wadsley Bridge",
+    "code": "SLWB",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Woodhouse",
+    "code": "SLWD",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Woodseats",
+    "code": "SLWS",
+    "area": "Sheffield",
+    "std": "0114"
+  },
+  {
+    "name": "Arncliffe",
+    "code": "MYARN",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Bolton Abbey",
+    "code": "MYBOL",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Burnsall",
+    "code": "MYBNS",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Cracoe",
+    "code": "MYCRA",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Gargrave",
+    "code": "MYGRG",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Grassington",
+    "code": "MYGRA",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Kettlewell",
+    "code": "MYKET",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Skipton",
+    "code": "MYSKP",
+    "area": "Skipton",
+    "std": "01756"
+  },
+  {
+    "name": "Kirby Wiske",
+    "code": "NEKBW",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Sinderby",
+    "code": "NESBY",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Sutton",
+    "code": "NESUT",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Thirsk",
+    "code": "NETI",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Topcliffe",
+    "code": "NETP",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Upsall",
+    "code": "NEUL",
+    "area": "Thirsk",
+    "std": "01845"
+  },
+  {
+    "name": "Batley",
+    "code": "MYBAT",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Bretton",
+    "code": "MYBRE",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Crofton",
+    "code": "MYCRF",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Dewsbury",
+    "code": "MYDEW",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Flockton",
+    "code": "MYFLO",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Heckmondwike",
+    "code": "MYHEC",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Horbury Ossett",
+    "code": "MYHOB",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Lofthouse Gate",
+    "code": "MYLOF",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Mirfield",
+    "code": "MYMIR",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Normanton",
+    "code": "MYNMN",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Sandal",
+    "code": "MYSAN",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Wakefield",
+    "code": "MYWAK",
+    "area": "Wakefield",
+    "std": "01924"
+  },
+  {
+    "name": "Barkston Ash",
+    "code": "MYBKA",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Boston Spa",
+    "code": "MYBOS",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Collingham Bridge",
+    "code": "MYCOL",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Spofforth",
+    "code": "MYSPO",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Tadcaster",
+    "code": "MYTAD",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Wetherby",
+    "code": "MYWEH",
+    "area": "Wetherby",
+    "std": "01937"
+  },
+  {
+    "name": "Glaisdale",
+    "code": "NEGLA",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Goathland",
+    "code": "NEGTD",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Grosmont",
+    "code": "NEGMT",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Hinderwell",
+    "code": "NEHDL",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Sandsend",
+    "code": "NESNS",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Sleights",
+    "code": "NESLS",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Whitby",
+    "code": "NEWHY",
+    "area": "Whitby",
+    "std": "01947"
+  },
+  {
+    "name": "Acomb",
+    "code": "MYACO",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Appleton Roebuck",
+    "code": "MYAPP",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Beningbrough",
+    "code": "MYBEN",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Clifton",
+    "code": "MYCTN",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Dringhouses",
+    "code": "MYDHS",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Dunnington",
+    "code": "MYDUN",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Elvington",
+    "code": "MYELV",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Escrick",
+    "code": "MYESC",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Flaxton Moor",
+    "code": "MYFLX",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Haxby",
+    "code": "MYHAX",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Melrosegate",
+    "code": "MYMSG",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Rufforth",
+    "code": "MYRUF",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Stockton on Forest",
+    "code": "MYSTO",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Strensall",
+    "code": "MYSTR",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "Wheldrake",
+    "code": "MYWHE",
+    "area": "York",
+    "std": "01904"
+  },
+  {
+    "name": "York",
+    "code": "MYYO",
+    "area": "York",
+    "std": "01904"
+  }
+]

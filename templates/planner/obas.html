@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}OBAS card · Route Planner{% endblock %}
+{% block body_class %}page-obas{% endblock %}
+
+{% block content %}
+<section class="hero-bar">
+  <div>
+    <h1>OBAS card</h1>
+    <p class="lede">Exchanges you have had added to your card.</p>
+  </div>
+  <div class="van-stats">
+    <span class="pill">{{ total }} on the card</span>
+  </div>
+</section>
+
+<form method="post" action="{% url 'obas_add' %}" class="panel obas-add" autocomplete="off">
+  {% csrf_token %}
+  <label class="field">
+    <span>Exchange</span>
+    <input class="input" type="text" name="name" maxlength="120" required autofocus
+           placeholder="e.g. Halifax">
+  </label>
+  <label class="field">
+    <span>Note</span>
+    <input class="input" type="text" name="notes" maxlength="255"
+           placeholder="Optional">
+  </label>
+  <button type="submit" class="btn btn-primary">Add exchange</button>
+</form>
+
+<details class="panel payslip-check">
+  <summary>Paste a list</summary>
+  <div class="payslip-body">
+    <p class="meta">One exchange per line. Add a note with a bar: Halifax | town centre.</p>
+    <form method="post" action="{% url 'obas_bulk' %}">
+      {% csrf_token %}
+      <textarea class="payslip-raw" name="lines" rows="6" spellcheck="false"
+                placeholder="Halifax&#10;Bradford&#10;Huddersfield | west"></textarea>
+      <div class="payslip-actions">
+        <button type="submit" class="btn btn-primary">Add these</button>
+      </div>
+    </form>
+  </div>
+</details>
+
+<details class="panel payslip-check" {% if show_catalogue %}open{% endif %}>
+  <summary>Yorkshire exchanges</summary>
+  <div class="payslip-body">
+    <p class="meta">
+      {{ catalogue_total }} current exchanges in Yorkshire telephone areas.
+      Pick an area or search, then add the ones that are on your card.
+    </p>
+    <form method="get" action="{% url 'obas' %}" class="obas-catalogue-form">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <label class="field">
+        <span>Area</span>
+        <select class="input" name="area">
+          <option value="">Choose an area</option>
+          <option value="all" {% if area == 'all' %}selected{% endif %}>All Yorkshire</option>
+          {% for area_name in catalogue_areas %}
+          <option value="{{ area_name }}" {% if area == area_name %}selected{% endif %}>{{ area_name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field">
+        <span>Search</span>
+        <input class="input" type="search" name="find" value="{{ find }}"
+               placeholder="Name or code, e.g. Hebden or MYHAL">
+      </label>
+      <button type="submit" class="btn btn-primary">Show</button>
+    </form>
+    {% if show_catalogue %}
+      {% if catalogue %}
+      <p class="meta">{{ catalogue|length }} exchange{{ catalogue|length|pluralize }}.</p>
+      <ul class="obas-list obas-catalogue">
+        {% for row in catalogue %}
+        <li class="obas-row">
+          <div class="obas-main">
+            <strong>{{ row.name }}</strong>
+            <span class="meta">
+              {{ row.area }}{% if row.std %} · {{ row.std }}{% endif %}{% if row.code %} · {{ row.code }}{% endif %}
+            </span>
+          </div>
+          {% if row.on_card %}
+          <span class="pill pill-ok">On card</span>
+          {% else %}
+          <form method="post" action="{% url 'obas_add' %}">
+            {% csrf_token %}
+            <input type="hidden" name="name" value="{{ row.name }}">
+            <input type="hidden" name="notes" value="{{ row.code }}">
+            {% if area %}<input type="hidden" name="area" value="{{ area }}">{% endif %}
+            {% if find %}<input type="hidden" name="find" value="{{ find }}">{% endif %}
+            {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+            <button type="submit" class="btn btn-tiny btn-primary">Add</button>
+          </form>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="meta">No exchanges match.</p>
+      {% endif %}
+    {% endif %}
+  </div>
+</details>
+
+<form method="get" action="{% url 'obas' %}" class="panel jobs-filters obas-search">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search exchanges">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if q %}
+  <a class="btn btn-ghost" href="{% url 'obas' %}">Clear</a>
+  {% endif %}
+  {% if items %}
+  <button type="button" class="btn btn-ghost" id="obas-copy">Copy list</button>
+  {% endif %}
+</form>
+
+{% if q and total %}
+<p class="audit-count meta">Showing {{ shown }} of {{ total }}</p>
+{% endif %}
+
+{% if items %}
+<ul class="obas-list">
+  {% for item in items %}
+  <li class="obas-row" data-exchange="{{ item.name }}{% if item.notes %} — {{ item.notes }}{% endif %}">
+    <div class="obas-main">
+      <strong>{{ item.name }}</strong>
+      {% if item.notes %}<span class="meta">{{ item.notes }}</span>{% endif %}
+      <span class="meta">Added {{ item.created_at|date:"j M Y" }}</span>
+    </div>
+    <form method="post" action="{% url 'obas_delete' item.pk %}"
+          onsubmit="return confirm('Remove {{ item.name|escapejs }} from the card?');">
+      {% csrf_token %}
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <button type="submit" class="btn btn-tiny btn-fail">Remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty panel">
+  {% if q %}
+  <p>No exchanges match that search.</p>
+  {% else %}
+  <p>No exchanges yet. Add the ones on your OBAS card.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const button = document.getElementById('obas-copy');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    const lines = Array.from(document.querySelectorAll('.obas-row')).map(function (row) {
+      return row.getAttribute('data-exchange') || '';
+    }).filter(Boolean);
+    const text = lines.join('\n');
+    const done = function () {
+      const previous = button.textContent;
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = previous; }, 1000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        window.prompt('Copy:', text);
+      });
+    } else {
+      window.prompt('Copy:', text);
+    }
+  });
+})();
+</script>
+{% endblock %}

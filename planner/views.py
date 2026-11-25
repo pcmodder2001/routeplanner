@@ -8,6 +8,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Count, Q
+from django.db.models.functions import Lower
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -54,7 +55,21 @@ from .geocoding import (
     google_place_details,
     paf_lookup_enabled,
 )
-from .models import BulkPasteLog, DayRoute, EngineerSettings, Job, VanKitItem, AuditLog
+from .models import (
+    AuditLog,
+    BulkPasteLog,
+    DayRoute,
+    EngineerSettings,
+    Job,
+    ObasExchange,
+    VanKitItem,
+)
+from .obas import normalise_exchange_name, parse_exchange_lines
+from .yorkshire import (
+    filter_yorkshire_exchanges,
+    yorkshire_areas,
+    yorkshire_exchanges,
+)
 from .osrm import active_routing_label
 from .payslip import reconcile_payslip
 from .planner_day import (
@@ -1634,6 +1649,145 @@ def payslip_check(request):
         _attach_payslip_links(request, planner, result)
         return JsonResponse(result)
     return JsonResponse(result, status=400)
+
+
+def _add_obas_exchanges(user, rows: list[dict]) -> tuple[list[str], int]:
+    existing = {
+        name.casefold()
+        for name in ObasExchange.objects.filter(user=user).values_list('name', flat=True)
+    }
+    created: list[str] = []
+    skipped = 0
+    for row in rows:
+        key = row['name'].casefold()
+        if key in existing:
+            skipped += 1
+            continue
+        ObasExchange.objects.create(
+            user=user,
+            name=row['name'],
+            notes=(row.get('notes') or '')[:255],
+        )
+        existing.add(key)
+        created.append(row['name'])
+    return created, skipped
+
+
+def _obas_return(request):
+    params = {}
+    for key in ('area', 'find', 'q'):
+        value = (request.POST.get(key) or '').strip()
+        if value:
+            params[key] = value
+    url = reverse('obas')
+    if params:
+        return redirect(f'{url}?{urlencode(params)}')
+    return redirect('obas')
+
+
+@login_required
+def obas_card(request):
+    """Exchanges loaded on the active engineer's OBAS card."""
+    planner = active_user(request)
+    q = (request.GET.get('q') or '').strip()
+    area = (request.GET.get('area') or '').strip()
+    find = (request.GET.get('find') or '').strip()
+    items = ObasExchange.objects.filter(user=planner)
+    total = items.count()
+    on_card = {
+        name.casefold()
+        for name in items.values_list('name', flat=True)
+    }
+    if q:
+        items = items.filter(Q(name__icontains=q) | Q(notes__icontains=q))
+    items = items.order_by(Lower('name'), 'id')
+    known_areas = set(yorkshire_areas())
+    if area not in known_areas and area != 'all':
+        area = ''
+    catalogue = [
+        {**row, 'on_card': row['name'].casefold() in on_card}
+        for row in filter_yorkshire_exchanges(area, find)
+    ]
+    return render(
+        request,
+        'planner/obas.html',
+        {
+            'items': items,
+            'total': total,
+            'shown': items.count() if q else total,
+            'q': q,
+            'area': area,
+            'find': find,
+            'catalogue': catalogue,
+            'catalogue_areas': yorkshire_areas(),
+            'catalogue_total': len(yorkshire_exchanges()),
+            'show_catalogue': bool(area or find),
+        },
+    )
+
+
+@login_required
+@require_POST
+def obas_add(request):
+    planner = active_user(request)
+    name = normalise_exchange_name(request.POST.get('name') or '')
+    notes = normalise_exchange_name(request.POST.get('notes') or '')[:255]
+    if not name:
+        messages.error(request, 'Enter an exchange name.')
+        return _obas_return(request)
+    if len(name) > 120:
+        messages.error(request, 'That exchange name is too long.')
+        return _obas_return(request)
+    created, skipped = _add_obas_exchanges(
+        planner,
+        [{'name': name, 'notes': notes}],
+    )
+    if created:
+        messages.success(request, f'Added {name}.')
+    else:
+        saved = ObasExchange.objects.filter(user=planner, name__iexact=name).first()
+        messages.error(request, f'{(saved.name if saved else name)} is already on the card.')
+    return _obas_return(request)
+
+
+@login_required
+@require_POST
+def obas_bulk(request):
+    planner = active_user(request)
+    rows, errors = parse_exchange_lines(request.POST.get('lines') or '')
+    if not rows:
+        messages.error(request, 'Paste at least one exchange, one name per line.')
+        return redirect('obas')
+    created, skipped = _add_obas_exchanges(planner, rows)
+    if created and skipped:
+        word = 'exchange' if len(created) == 1 else 'exchanges'
+        messages.success(
+            request,
+            f'Added {len(created)} {word}. {skipped} already on the card.',
+        )
+    elif created:
+        word = 'exchange' if len(created) == 1 else 'exchanges'
+        messages.success(request, f'Added {len(created)} {word}.')
+    else:
+        messages.info(request, 'Those exchanges are already on the card.')
+    if errors:
+        messages.warning(request, ' '.join(errors[:4]))
+    return redirect('obas')
+
+
+@login_required
+@require_POST
+def obas_delete(request, pk: int):
+    planner = active_user(request)
+    item = get_object_or_404(ObasExchange, pk=pk, user=planner)
+    name = item.name
+    item.delete()
+    messages.success(request, f'Removed {name}.')
+    q = (request.POST.get('q') or '').strip()
+    url = reverse('obas')
+    if q:
+        url = f'{url}?{urlencode({"q": q})}'
+    return redirect(url)
 
 
 def _van_kit_redirect(filter_key: str = 'todo'):

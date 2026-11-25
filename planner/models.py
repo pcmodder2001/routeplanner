@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import UniqueConstraint
+from django.db.models.functions import Lower
 from django.utils import timezone
 from decimal import Decimal
 
@@ -270,6 +272,32 @@ class VanKitItem(models.Model):
     def normalise_code(code: str) -> str:
         text = (code or '').strip().lstrip("'\"")
         return ''.join(text.split()).upper()
+
+
+class ObasExchange(models.Model):
+    """An exchange the engineer has had added to their OBAS card."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='obas_exchanges',
+    )
+    name = models.CharField(max_length=120)
+    notes = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['name', 'id']
+        constraints = [
+            UniqueConstraint(
+                Lower('name'),
+                'user',
+                name='uniq_obas_exchange_user_name',
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class BulkPasteLog(models.Model):

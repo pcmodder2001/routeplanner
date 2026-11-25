@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from .models import AuditLog, BulkPasteLog, DayRoute, EngineerSettings, Job, VanKitItem
+from .models import (
+    AuditLog,
+    BulkPasteLog,
+    DayRoute,
+    EngineerSettings,
+    Job,
+    ObasExchange,
+    VanKitItem,
+)
 
 
 @admin.register(Job)
@@ -55,6 +63,14 @@ class VanKitItemAdmin(admin.ModelAdmin):
     list_filter = ('ordered',)
     search_fields = ('product_code', 'name', 'notes')
     list_editable = ('ordered', 'sort_order')
+
+
+@admin.register(ObasExchange)
+class ObasExchangeAdmin(admin.ModelAdmin):
+    list_display = ('name', 'user', 'notes', 'created_at')
+    list_filter = ('user',)
+    search_fields = ('name', 'notes', 'user__username')
+    raw_id_fields = ('user',)
 
 
 @admin.register(BulkPasteLog)

@@ -2137,5 +2137,76 @@ body.closeout-locked .nav-logout button {
   margin-bottom: 0.4rem;
 }
 
+.obas-add {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+.obas-add .btn {
+  margin-bottom: 0.05rem;
+}
+
+.obas-search {
+  margin-top: 1rem;
+}
+
+.obas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.obas-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+
+.obas-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.obas-main strong {
+  font-size: 1.02rem;
+}
+
+.obas-catalogue-form {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+  margin-bottom: 0.85rem;
+}
+
+.obas-catalogue {
+  margin-top: 0.35rem;
+}
+
+.obas-catalogue .obas-row {
+  padding: 0.65rem 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .obas-add,
+  .obas-catalogue-form {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
