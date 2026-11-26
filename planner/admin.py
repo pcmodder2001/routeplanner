@@ -6,6 +6,8 @@ from .models import (
     DayRoute,
     EngineerSettings,
     Job,
+    ContactGroup,
+    DirectoryContact,
     ObasExchange,
     VanKitItem,
 )
@@ -71,6 +73,24 @@ class ObasExchangeAdmin(admin.ModelAdmin):
     list_filter = ('user',)
     search_fields = ('name', 'notes', 'user__username')
     raw_id_fields = ('user',)
+
+
+@admin.register(ContactGroup)
+class ContactGroupAdmin(admin.ModelAdmin):
+    list_display = ('name', 'sort_order')
+    search_fields = ('name',)
+    list_editable = ('sort_order',)
+    ordering = ('sort_order', 'name')
+
+
+@admin.register(DirectoryContact)
+class DirectoryContactAdmin(admin.ModelAdmin):
+    list_display = ('name', 'group', 'number', 'email', 'sort_order')
+    list_filter = ('group',)
+    search_fields = ('name', 'number', 'extra_numbers', 'email', 'notes')
+    list_editable = ('sort_order',)
+    autocomplete_fields = ('group',)
+    ordering = ('group__sort_order', 'sort_order', 'name')
 
 
 @admin.register(BulkPasteLog)

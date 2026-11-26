@@ -300,6 +300,55 @@ class ObasExchange(models.Model):
         return self.name
 
 
+class ContactGroup(models.Model):
+    """A section on the phones page, such as CP numbers."""
+
+    name = models.CharField(max_length=120, unique=True)
+    sort_order = models.PositiveIntegerField(
+        default=0,
+        help_text='Lower numbers appear first on the phones page.',
+    )
+
+    class Meta:
+        ordering = ['sort_order', 'name', 'id']
+
+    def __str__(self):
+        return self.name
+
+
+class DirectoryContact(models.Model):
+    """A shared contact number, edited in Django admin."""
+
+    group = models.ForeignKey(
+        ContactGroup,
+        on_delete=models.PROTECT,
+        related_name='contacts',
+    )
+    name = models.CharField(max_length=120)
+    number = models.CharField(
+        max_length=40,
+        blank=True,
+        help_text='Main phone number. Leave blank for an email-only contact.',
+    )
+    extra_numbers = models.TextField(
+        blank=True,
+        help_text='One extra number per line. Add a label with a bar: To close off | 0800672267',
+    )
+    email = models.CharField(max_length=120, blank=True)
+    notes = models.TextField(
+        blank=True,
+        help_text='One use per line. Shown under the number.',
+    )
+    sort_order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sort_order', 'name', 'id']
+
+    def __str__(self):
+        return self.name
+
+
 class BulkPasteLog(models.Model):
     """Archived work-pack paste text (superuser searchable history)."""
 

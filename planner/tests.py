@@ -16,6 +16,8 @@ from planner.bulk_parse import (
 from planner.models import Job
 from planner.obas import parse_exchange_lines
 from planner.payslip import parse_payslip, reconcile_payslip
+from planner.contacts import contact_groups, contact_rows, seed_contact_dicts
+from planner.phones import canonical_tel, format_phone_display, parse_phone_lines
 from planner.yorkshire import filter_yorkshire_exchanges, yorkshire_exchanges
 
 SAMPLE = """
@@ -665,3 +667,92 @@ class YorkshireExchangeTests(SimpleTestCase):
         self.assertTrue(all(row['area'] == 'Halifax' for row in halifax))
         found = filter_yorkshire_exchanges('', 'myhal')
         self.assertEqual([row['name'] for row in found], ['Halifax'])
+
+
+class PhoneParseTests(SimpleTestCase):
+    def test_uk_forms_match_and_format(self):
+        self.assertEqual(canonical_tel('07700 900123'), '+447700900123')
+        self.assertEqual(canonical_tel('+44 7700 900123'), '+447700900123')
+        self.assertEqual(canonical_tel('00447700900123'), '+447700900123')
+        self.assertEqual(format_phone_display('+447700900123'), '07700 900 123')
+        self.assertEqual(canonical_tel('01422 347890'), '+441422347890')
+        self.assertEqual(format_phone_display('+441422347890'), '01422 347890')
+        self.assertEqual(format_phone_display('+442079460958'), '020 7946 0958')
+        self.assertEqual(canonical_tel('0800 800 154'), '+44800800154')
+        self.assertEqual(format_phone_display('+44800800154'), '0800 800 154')
+        self.assertEqual(canonical_tel('150'), '150')
+
+    def test_rejects_words_and_blank(self):
+        self.assertIsNone(canonical_tel(''))
+        self.assertIsNone(canonical_tel('control room'))
+        self.assertIsNone(canonical_tel('12'))
+
+    def test_paste_lines(self):
+        rows, errors = parse_phone_lines(
+            """
+            Control | 0800 800 154
+            # skip
+            Stores | 0330 123 4567 | van kit
+            Halifax	01422 347890
+            Control | +44 800 800 154
+            not a number
+            """
+        )
+        self.assertEqual(errors, ['Line 7 needs a label and a number, separated by |.'])
+        self.assertEqual(
+            [row['label'] for row in rows],
+            ['Control', 'Stores', 'Halifax'],
+        )
+        self.assertEqual(rows[0]['tel'], '+44800800154')
+        self.assertEqual(rows[1]['notes'], 'van kit')
+        self.assertEqual(rows[1]['number'], '0330 123 4567')
+        self.assertEqual(rows[2]['number'], '01422 347890')
+
+
+class ContactDirectoryTests(SimpleTestCase):
+    def _cards(self, find=''):
+        from types import SimpleNamespace
+        contacts = [SimpleNamespace(**row) for row in seed_contact_dicts()]
+        return contact_groups(contacts, find)
+
+    def test_shared_numbers_keep_one_main_name(self):
+        rows = contact_rows()
+        by_tel = {}
+        for row in rows:
+            for number in row['numbers']:
+                by_tel.setdefault(number['tel'], []).append(row['name'])
+        self.assertEqual(by_tel['+448006781111'], ['DCOE'])
+        dcoe = next(row for row in rows if row['name'] == 'DCOE')
+        uses = ' '.join(dcoe['uses'])
+        self.assertIn('SOGEA', uses)
+        self.assertIn('Coach on Demand', uses)
+        self.assertIn('Fluidity provision', uses)
+        self.assertIn('option 4', uses)
+        self.assertEqual(by_tel['+448452238333'], ['Fujitsu (AKA Post Office)'])
+        self.assertEqual(by_tel['+448000329941'], ['TAMS / TIES'])
+        self.assertEqual(by_tel['+448001695098'], ['A1024 Safety Helpdesk'])
+        self.assertGreater(len(rows), 60)
+        stored = next(row for row in seed_contact_dicts() if row['name'] == 'DCOE')
+        self.assertEqual(stored['number'], '08006781111')
+        self.assertEqual(stored['group'], 'openreach')
+
+    def test_search_finds_a_use_on_the_main_card(self):
+        names = [row['name'] for group in self._cards('sogea') for row in group['rows']]
+        self.assertEqual(names, ['DCOE'])
+        sky = [row['name'] for group in self._cards('sky') for row in group['rows']]
+        self.assertEqual(sky, ['SKY', 'SKY Business'])
+
+    def test_a_new_group_uses_its_own_name(self):
+        from types import SimpleNamespace
+        group = SimpleNamespace(pk=9, name='Kelly Internal Numbers')
+        contact = SimpleNamespace(
+            name='Office',
+            number='0800111222',
+            extra_numbers='',
+            email='',
+            notes='',
+            group=group,
+        )
+        groups = contact_groups([contact])
+        self.assertEqual([item['title'] for item in groups], ['Kelly Internal Numbers'])
+        self.assertEqual(groups[0]['rows'][0]['name'], 'Office')

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Phone numbers · Route Planner{% endblock %}
+{% block body_class %}page-phones{% endblock %}
+
+{% block content %}
+<section class="hero-bar">
+  <div>
+    <h1>Phone numbers</h1>
+    <p class="lede">Tap a contact to call.</p>
+  </div>
+  <div class="van-stats">
+    <span class="pill">{{ contact_total }} contacts</span>
+  </div>
+</section>
+
+<form method="get" action="{% url 'phones' %}" class="panel jobs-filters phones-search">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search contacts">
+  <button type="submit" class="btn btn-primary">Search</button>
+  {% if q %}
+  <a class="btn btn-ghost" href="{% url 'phones' %}">Clear</a>
+  {% endif %}
+  {% if contact_groups %}
+  <button type="button" class="btn btn-ghost" id="phones-copy">Copy list</button>
+  {% endif %}
+</form>
+
+<section class="contact-directory">
+  <p class="meta contacts-intro">
+    Latest contact numbers.
+    Email <a href="mailto:iphone.team@openreach.co.uk">iphone.team@openreach.co.uk</a> to have more added.
+  </p>
+  {% if contact_groups %}
+    {% for group in contact_groups %}
+    <details class="panel payslip-check" {% if q %}open{% endif %}>
+      <summary>{{ group.title }} ({{ group.rows|length }})</summary>
+      <div class="payslip-body">
+      <ul class="phone-list">
+        {% for row in group.rows %}
+        <li class="phone-row contact-row" data-phone="{{ row.copy }}">
+          {% if row.numbers|length == 1 and row.numbers.0.tel and not row.emails %}
+          <a class="phone-call" href="tel:{{ row.numbers.0.tel }}">
+            <strong>{{ row.name }}</strong>
+            <span class="phone-num">{{ row.numbers.0.display }}</span>
+            {% if row.uses %}
+            <ul class="contact-uses">
+              {% for use in row.uses %}<li>{{ use }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+          </a>
+          {% else %}
+          <div class="phone-call">
+            <strong>{{ row.name }}</strong>
+            {% for number in row.numbers %}
+              {% if number.tel %}
+              <a class="phone-dial" href="tel:{{ number.tel }}">{% if number.label %}{{ number.label }} · {% endif %}{{ number.display }}</a>
+              {% else %}
+              <span class="phone-num">{% if number.label %}{{ number.label }} · {% endif %}{{ number.display }}</span>
+              {% endif %}
+            {% endfor %}
+            {% for email in row.emails %}
+            <a class="phone-dial" href="mailto:{{ email }}">{{ email }}</a>
+            {% endfor %}
+            {% if row.uses %}
+            <ul class="contact-uses">
+              {% for use in row.uses %}<li>{{ use }}</li>{% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      </div>
+    </details>
+    {% endfor %}
+  {% elif q %}
+  <p class="meta">No contacts match.</p>
+  {% else %}
+  <div class="empty panel">
+    <p>No contacts yet.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const button = document.getElementById('phones-copy');
+  if (!button) return;
+  button.addEventListener('click', function () {
+    const lines = Array.from(document.querySelectorAll('.phone-row')).map(function (row) {
+      return row.getAttribute('data-phone') || '';
+    }).filter(Boolean);
+    const text = lines.join('\n');
+    const done = function () {
+      const previous = button.textContent;
+      button.textContent = 'Copied';
+      setTimeout(function () { button.textContent = previous; }, 1000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () {
+        window.prompt('Copy:', text);
+      });
+    } else {
+      window.prompt('Copy:', text);
+    }
+  });
+})();
+</script>
+{% endblock %}

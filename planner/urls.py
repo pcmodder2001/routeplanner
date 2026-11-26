@@ -43,6 +43,7 @@ urlpatterns = [
     path('obas/add/', views.obas_add, name='obas_add'),
     path('obas/bulk/', views.obas_bulk, name='obas_bulk'),
     path('obas/<int:pk>/delete/', views.obas_delete, name='obas_delete'),
+    path('phones/', views.phones, name='phones'),
     path('earnings/check/', views.payslip_check, name='payslip_check'),
     path('earnings/', views.earnings_view, name='earnings'),
 ]

@@ -61,10 +61,12 @@ from .models import (
     DayRoute,
     EngineerSettings,
     Job,
+    DirectoryContact,
     ObasExchange,
     VanKitItem,
 )
 from .obas import normalise_exchange_name, parse_exchange_lines
+from .contacts import contact_groups
 from .yorkshire import (
     filter_yorkshire_exchanges,
     yorkshire_areas,
@@ -1788,6 +1790,24 @@ def obas_delete(request, pk: int):
     if q:
         url = f'{url}?{urlencode({"q": q})}'
     return redirect(url)
+
+
+@login_required
+def phones(request):
+    """Shared contact numbers. New ones are added in Django admin."""
+    q = (request.GET.get('q') or '').strip()
+    contacts = DirectoryContact.objects.select_related('group').order_by(
+        'group__sort_order', 'group__name', 'sort_order', 'name', 'id'
+    )
+    return render(
+        request,
+        'planner/phones.html',
+        {
+            'q': q,
+            'contact_groups': contact_groups(contacts, q),
+            'contact_total': contacts.count(),
+        },
+    )
 
 
 def _van_kit_redirect(filter_key: str = 'todo'):
