@@ -8,6 +8,8 @@ from .models import (
     Job,
     ContactGroup,
     DirectoryContact,
+    LineTestCard,
+    LineTestFact,
     ObasExchange,
     VanKitItem,
 )
@@ -81,6 +83,37 @@ class ContactGroupAdmin(admin.ModelAdmin):
     search_fields = ('name',)
     list_editable = ('sort_order',)
     ordering = ('sort_order', 'name')
+
+
+class LineTestFactInline(admin.TabularInline):
+    model = LineTestFact
+    extra = 0
+    fields = ('label', 'body', 'sort_order')
+
+
+@admin.register(LineTestCard)
+class LineTestCardAdmin(admin.ModelAdmin):
+    list_display = ('title', 'group', 'button_label', 'sort_order')
+    list_filter = ('group',)
+    search_fields = ('title', 'button_label', 'summary', 'facts__label', 'facts__body')
+    list_editable = ('sort_order',)
+    inlines = (LineTestFactInline,)
+    ordering = ('sort_order', 'title')
+
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return request.user.is_superuser
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
 
 
 @admin.register(DirectoryContact)

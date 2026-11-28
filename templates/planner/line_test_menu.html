@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ menu.card.title }} · Line tests{% endblock %}
+{% block body_class %}page-line-home{% endblock %}
+
+{% block content %}
+<p class="test-back-row"><a class="test-back" href="{% url 'line_tests' %}">All jobs</a></p>
+
+<section class="hero-bar">
+  <div>
+    <h1>{{ menu.card.title }}</h1>
+    <p class="lede">Pick the install.</p>
+  </div>
+</section>
+
+<div class="job-squares" role="list">
+  {% for card in menu.children %}
+  <a class="job-square job-square-{{ card.slug }}" role="listitem" href="{% url 'line_test_job' card.slug %}">{{ card.button_label }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

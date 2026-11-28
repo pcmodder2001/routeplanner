@@ -1,4 +1,5 @@
-from django.test import SimpleTestCase
+from django.contrib.auth import get_user_model
+from django.test import SimpleTestCase, TestCase
 
 from datetime import date
 from decimal import Decimal
@@ -17,6 +18,7 @@ from planner.models import Job
 from planner.obas import parse_exchange_lines
 from planner.payslip import parse_payslip, reconcile_payslip
 from planner.contacts import contact_groups, contact_rows, seed_contact_dicts
+from planner.line_help import format_flow_html
 from planner.phones import canonical_tel, format_phone_display, parse_phone_lines
 from planner.yorkshire import filter_yorkshire_exchanges, yorkshire_exchanges
 
@@ -756,3 +758,121 @@ class ContactDirectoryTests(SimpleTestCase):
         groups = contact_groups([contact])
         self.assertEqual([item['title'] for item in groups], ['Kelly Internal Numbers'])
         self.assertEqual(groups[0]['rows'][0]['name'], 'Office')
+
+
+class LineTestEditTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.admin = User.objects.create_superuser('linetest-admin', 'a@example.com', 'pass-word-1')
+        self.engineer = User.objects.create_user('linetest-eng', 'e@example.com', 'pass-word-1')
+
+    def test_engineer_cannot_change_a_box(self):
+        from planner.models import LineTestCard
+        self.client.force_login(self.engineer)
+        response = self.client.post('/line-tests/dc-voltage/save/', {
+            'title': 'Changed',
+            'button': 'Changed',
+            'summary': 'Nope',
+            'fact_id': [''],
+            'fact_label': ['Fault'],
+            'fact_body': ['Nope'],
+        })
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(LineTestCard.objects.get(slug='dc-voltage').title, 'DC voltage')
+        page = self.client.get('/line-tests/')
+        self.assertNotContains(page, 'class="test-edit-form"')
+        self.assertNotContains(page, '>Edit</button>')
+        self.assertContains(page, 'Copper repair')
+
+    def test_admin_can_rewrite_a_box(self):
+        from planner.models import LineTestCard
+        self.client.force_login(self.admin)
+        card = LineTestCard.objects.get(slug='sogea-repair')
+        first = card.facts.order_by('sort_order').first()
+        response = self.client.post(f'/line-tests/{card.slug}/save/', {
+            'title': 'SOGEA repair',
+            'button': 'SOGEA',
+            'summary': 'Data only.',
+            'fact_id': [str(first.pk), ''],
+            'fact_label': ['What it is', 'Extra'],
+            'fact_body': ['Still a data line.', 'New line'],
+        })
+        self.assertRedirects(response, '/line-tests/sogea-repair/', fetch_redirect_response=False)
+        card.refresh_from_db()
+        self.assertEqual(card.button_label, 'SOGEA')
+        self.assertEqual(card.summary, 'Data only.')
+        rows = list(card.facts.order_by('sort_order').values_list('label', 'body'))
+        self.assertEqual(rows, [('What it is', 'Still a data line.'), ('Extra', 'New line')])
+        page = self.client.get('/line-tests/sogea-repair/')
+        self.assertContains(page, 'test-edit-form')
+        self.assertContains(page, 'Still a data line.')
+
+
+class LineTestLayoutTests(SimpleTestCase):
+    def test_four_job_types_and_copper_skips_gea(self):
+        from types import SimpleNamespace
+        from planner.line_help import (
+            LINE_TEST_JOBS,
+            line_test_home,
+            line_test_jobs,
+            line_test_menu,
+            line_test_parent,
+            line_test_return_path,
+        )
+
+        slugs = ['install']
+        for spec in LINE_TEST_JOBS:
+            slugs.append(spec['slug'])
+            slugs.extend(spec['guides'])
+            slugs.extend(spec['faults'])
+        cards = [SimpleNamespace(slug=slug) for slug in dict.fromkeys(slugs)]
+        jobs = {job['slug']: job for job in line_test_jobs(cards)}
+        self.assertEqual(
+            [item['slug'] for item in line_test_home(cards)],
+            ['copper-repair', 'fttc-repair', 'sogea-repair', 'install'],
+        )
+        self.assertEqual(
+            [card.slug for card in line_test_menu(cards, 'install')['children']],
+            ['managed-install', 'sogea-sim'],
+        )
+        self.assertNotIn('install', jobs)
+        copper_guides = [card.slug for card in jobs['copper-repair']['guides']]
+        self.assertNotIn('gea', copper_guides)
+        self.assertNotIn('dsl-closeout', copper_guides)
+        self.assertIn('dc-voltage', [card.slug for card in jobs['copper-repair']['faults']])
+        self.assertIn('gea', [card.slug for card in jobs['sogea-repair']['guides']])
+        self.assertEqual(line_test_parent('sogea-hr'), 'sogea-repair')
+        self.assertEqual(line_test_parent('sogea-bridge-tap'), 'sogea-repair')
+        self.assertEqual(line_test_return_path('fttc-repair', 'dc-voltage'), '/line-tests/fttc-repair/#dc-voltage')
+        self.assertEqual(line_test_return_path('', 'copper-repair'), '/line-tests/copper-repair/')
+        self.assertEqual(line_test_return_path('sogea-hr', 'sogea-hr'), '/line-tests/sogea-hr/')
+
+
+class CopperFlowFormatTests(SimpleTestCase):
+    def test_blank_lines_become_numbered_steps(self):
+        html = str(format_flow_html(
+            'Run a TDR from the NTE.\n\n'
+            'If it shows the PCP, go there.\n'
+            '- Apply a CPI tone.\n'
+            '- Use the wand.\n\n'
+            'Call your manager if you cannot do the E side.'
+        ))
+        self.assertIn('<ol class="test-steps">', html)
+        self.assertEqual(html.count('<li>'), 5)
+        self.assertIn('<ul class="test-points">', html)
+        self.assertIn('Apply a CPI tone.', html)
+
+    def test_a_bullet_list_stays_a_list(self):
+        html = str(format_flow_html('- A clear dial tone.\n- A clean PQT to RUE.'))
+        self.assertIn('<ul class="test-points">', html)
+        self.assertNotIn('<ol', html)
+
+    def test_a_fault_name_on_its_own_line_links_to_its_page(self):
+        html = str(format_flow_html(
+            '- HR\n- Bridge Tap\n\nplease click on the relevant fault to show more details.',
+            {'hr': '/line-tests/sogea-hr/', 'bridge tap': '/line-tests/sogea-bridge-tap/'},
+        ))
+        self.assertIn('<a class="test-fault-link" href="/line-tests/sogea-hr/">HR</a>', html)
+        self.assertIn('<a class="test-fault-link" href="/line-tests/sogea-bridge-tap/">Bridge Tap</a>', html)
+        self.assertIn('please click on the relevant fault to show more details.', html)
+        self.assertNotIn('please click on the relevant fault to show more details.</a>', html)

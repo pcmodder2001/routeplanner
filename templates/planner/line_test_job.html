@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load static %}
+{% load line_tests %}
+{% block title %}{{ job.card.title }} · Line tests{% endblock %}
+{% block body_class %}page-line-tests{% endblock %}
+
+{% block content %}
+<p class="test-back-row"><a class="test-back" href="{{ back_url }}">{{ back_label }}</a></p>
+
+{% include "planner/_line_test_card.html" with card=job.card opened=True return_job=job.slug %}
+
+{% if job.guides %}
+<p class="test-group-label">On this job</p>
+<div class="test-picker" role="group" aria-label="On this job">
+  {% for card in job.guides %}
+  <button type="button" class="test-pick {{ card.css_swatch }}" data-target="{{ card.slug }}" aria-pressed="false">{{ card.button_label }}</button>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if job.faults %}
+<p class="test-group-label">Faults</p>
+<div class="test-picker" role="group" aria-label="Faults">
+  {% for card in job.faults %}
+  <button type="button" class="test-pick {{ card.css_swatch }}" data-target="{{ card.slug }}" aria-pressed="false">{{ card.button_label }}</button>
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="test-stage" id="test-stage" hidden>
+  <button type="button" class="test-close" id="test-close">Close</button>
+  {% for card in job.guides %}
+  {% include "planner/_line_test_card.html" with card=card return_job=job.slug %}
+  {% endfor %}
+  {% for card in job.faults %}
+  {% include "planner/_line_test_card.html" with card=card return_job=job.slug %}
+  {% endfor %}
+</div>
+
+{% if can_edit_line_tests %}
+<template id="test-line-template">
+  <div class="test-edit-line">
+    <input type="hidden" name="fact_id" value="">
+    <input name="fact_label" value="" maxlength="80" placeholder="Label">
+    <textarea name="fact_body" rows="4"></textarea>
+    <button type="button" class="btn-danger-link test-remove-line">Remove line</button>
+  </div>
+</template>
+{% endif %}
+
+{% if job.faults %}
+<figure class="meter-shot">
+  <img src="{% static 'img/exfo-meter.jpg' %}" alt="EXFO meter screen for a copper line test, with a colour bar beside each row.">
+  <figcaption>The colour beside each row matches the fault cards.</figcaption>
+</figure>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const buttons = Array.from(document.querySelectorAll('.test-pick'));
+  const cards = Array.from(document.querySelectorAll('#test-stage .test-card'));
+  const stage = document.getElementById('test-stage');
+  const close = document.getElementById('test-close');
+  if (!stage) return;
+
+  function showRead(card) {
+    const read = card.querySelector('.test-read');
+    const form = card.querySelector('.test-edit-form');
+    if (read) read.hidden = false;
+    if (form) form.hidden = true;
+  }
+
+  function shut() {
+    buttons.forEach(function (button) { button.setAttribute('aria-pressed', 'false'); });
+    cards.forEach(function (card) {
+      card.hidden = true;
+      showRead(card);
+    });
+    stage.hidden = true;
+    if (location.hash) history.replaceState(null, '', location.pathname);
+  }
+
+  function open(id, scroll) {
+    const card = document.getElementById(id);
+    if (!card || !stage.contains(card)) return;
+    buttons.forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-target') === id ? 'true' : 'false');
+    });
+    cards.forEach(function (item) {
+      item.hidden = item !== card;
+      if (item !== card) showRead(item);
+    });
+    stage.hidden = false;
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    const title = card.querySelector('h2');
+    if (title) {
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+    }
+    if (scroll) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      const id = button.getAttribute('data-target');
+      if (button.getAttribute('aria-pressed') === 'true') shut();
+      else open(id, true);
+    });
+  });
+  if (close) close.addEventListener('click', shut);
+
+  document.querySelectorAll('.test-edit').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const card = button.closest('.test-card');
+      card.querySelector('.test-read').hidden = true;
+      card.querySelector('.test-edit-form').hidden = false;
+    });
+  });
+  document.querySelectorAll('.test-edit-cancel').forEach(function (button) {
+    button.addEventListener('click', function () {
+      showRead(button.closest('.test-card'));
+    });
+  });
+  document.querySelectorAll('.test-add-line').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const template = document.getElementById('test-line-template');
+      const list = button.closest('form').querySelector('.test-edit-lines');
+      list.appendChild(template.content.cloneNode(true));
+    });
+  });
+  document.addEventListener('click', function (event) {
+    const remove = event.target.closest('.test-remove-line');
+    if (!remove) return;
+    const line = remove.closest('.test-edit-line');
+    if (line) line.remove();
+  });
+
+  const hash = decodeURIComponent(location.hash.replace('#', ''));
+  if (hash) open(hash, false);
+})();
+</script>
+{% endblock %}

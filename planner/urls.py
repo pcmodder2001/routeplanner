@@ -20,6 +20,7 @@ urlpatterns = [
     path('', views.dashboard, name='dashboard'),
     path('jobs/', views.jobs_all, name='jobs_all'),
     path('jobs/<int:pk>/admin-edit/', views.job_admin_edit, name='job_admin_edit'),
+    path('jobs/<int:pk>/admin-fields/', views.job_admin_fields, name='job_admin_fields'),
     path('jobs/<int:pk>/paste/', views.job_paste_snippet, name='job_paste_snippet'),
     path('jobs/add/', views.add_job, name='add_job'),
     path('jobs/bulk/preview/', views.bulk_add_preview, name='bulk_add_preview'),
@@ -44,6 +45,9 @@ urlpatterns = [
     path('obas/bulk/', views.obas_bulk, name='obas_bulk'),
     path('obas/<int:pk>/delete/', views.obas_delete, name='obas_delete'),
     path('phones/', views.phones, name='phones'),
+    path('line-tests/', views.line_tests, name='line_tests'),
+    path('line-tests/<slug:slug>/save/', views.line_test_save, name='line_test_save'),
+    path('line-tests/<slug:slug>/', views.line_test_job, name='line_test_job'),
     path('earnings/check/', views.payslip_check, name='payslip_check'),
     path('earnings/', views.earnings_view, name='earnings'),
 ]

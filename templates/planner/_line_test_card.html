@@ -1,0 +1,57 @@
+{% load line_tests %}
+<article class="test-card {{ card.css_swatch }}{% if card.group == 'job_type' %} test-flow-card{% endif %}" id="{{ card.slug }}"{% if not opened %} hidden{% endif %}>
+  <div class="test-read">
+    <header>
+      <h2>{{ card.title }}</h2>
+      {% if card.summary %}<p class="test-target">{{ card.summary }}</p>{% endif %}
+    </header>
+    <dl>
+      {% for fact in card.facts.all %}
+      <div>
+        <dt>{{ fact.label }}</dt>
+        {% if card.group == 'job_type' %}
+        <dd class="test-flow">{{ fact.body|flow_notes:card.slug }}</dd>
+        {% else %}
+        <dd>{{ fact.body }}</dd>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </dl>
+    {% if can_edit_line_tests %}
+    <button type="button" class="btn btn-ghost test-edit">Edit</button>
+    {% endif %}
+  </div>
+  {% if can_edit_line_tests %}
+  <form class="test-edit-form" method="post" action="{% url 'line_test_save' card.slug %}" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="return_job" value="{{ return_job|default:'' }}">
+    <label>Button
+      <input name="button" value="{{ card.button_label }}" maxlength="80" required>
+    </label>
+    <label>Heading
+      <input name="title" value="{{ card.title }}" maxlength="160" required>
+    </label>
+    <label>Summary
+      <textarea name="summary" rows="3">{{ card.summary }}</textarea>
+    </label>
+    {% if card.group == 'job_type' %}
+    <p class="test-edit-hint">Leave a blank line between steps. Start a line with - to put a bullet under the step above it.{% if card.slug|has_fault_pages %} Put a fault name on its own line to link its page.{% endif %}</p>
+    {% endif %}
+    <div class="test-edit-lines">
+      {% for fact in card.facts.all %}
+      <div class="test-edit-line">
+        <input type="hidden" name="fact_id" value="{{ fact.pk }}">
+        <input name="fact_label" value="{{ fact.label }}" maxlength="80" placeholder="Label">
+        <textarea name="fact_body" rows="4">{{ fact.body }}</textarea>
+        <button type="button" class="btn-danger-link test-remove-line">Remove line</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-ghost test-add-line">Add a line</button>
+    <div class="test-edit-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="button" class="btn btn-ghost test-edit-cancel">Cancel</button>
+    </div>
+  </form>
+  {% endif %}
+</article>

@@ -450,3 +450,55 @@ class AuditLog(models.Model):
         when = self.created_at.strftime('%Y-%m-%d %H:%M') if self.created_at else '?'
         who = self.actor.username if self.actor_id else 'anonymous'
         return f'{when} · {who} · {self.get_action_display()}'
+
+
+class LineTestCard(models.Model):
+    """One help box on the line-tests page. Shared by every engineer."""
+
+    class Group(models.TextChoices):
+        TESTS = 'tests', 'Meter tests'
+        JOB_TYPE = 'job_type', 'Job type'
+        ON_JOB = 'on_job', 'On the job'
+
+    SWATCHES = {
+        'test-dc', 'test-ac', 'test-ir', 'test-ire', 'test-cap', 'test-res',
+        'test-earth', 'test-acbal', 'test-loss', 'test-wb', 'test-psd', 'test-job',
+    }
+
+    slug = models.SlugField(max_length=40, unique=True)
+    group = models.CharField(max_length=20, choices=Group.choices, default=Group.TESTS)
+    swatch = models.CharField(max_length=20, default='test-job')
+    button_label = models.CharField(max_length=80)
+    title = models.CharField(max_length=160)
+    summary = models.TextField(blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return self.title
+
+    def css_swatch(self):
+        if self.swatch in self.SWATCHES:
+            return self.swatch
+        return 'test-job'
+
+
+class LineTestFact(models.Model):
+    """A labelled note inside a line-test box."""
+
+    card = models.ForeignKey(
+        LineTestCard,
+        on_delete=models.CASCADE,
+        related_name='facts',
+    )
+    label = models.CharField(max_length=80)
+    body = models.TextField()
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ['sort_order', 'id']
+
+    def __str__(self):
+        return f'{self.card.title}: {self.label}'

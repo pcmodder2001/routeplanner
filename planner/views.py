@@ -9,7 +9,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.db.models import Count, Q
 from django.db.models.functions import Lower
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -46,6 +46,14 @@ from .forms import (
     VanKitItemForm,
     VanKitScanForm,
 )
+from .line_help import (
+    line_test_detail_job,
+    line_test_home,
+    line_test_jobs,
+    line_test_menu,
+    line_test_parent,
+    line_test_return_path,
+)
 from .geocoding import (
     address_autocomplete,
     address_lookup_enabled,
@@ -62,6 +70,8 @@ from .models import (
     EngineerSettings,
     Job,
     DirectoryContact,
+    LineTestCard,
+    LineTestFact,
     ObasExchange,
     VanKitItem,
 )
@@ -1342,8 +1352,18 @@ def jobs_all(request):
     day_to = _parse_iso_date(request.GET.get('to', ''))
     engineer_id = (request.GET.get('engineer') or '').strip()
 
-    jobs = Job.objects.select_related('user').order_by(
-        '-job_date', 'status', 'route_order', 'id'
+    jobs = (
+        Job.objects.select_related('user')
+        .defer(
+            'notes',
+            'lat',
+            'lng',
+            'estimated_arrival',
+            'leg_miles_from_previous',
+            'leg_minutes_from_previous',
+            'created_at',
+        )
+        .order_by('-job_date', 'status', 'route_order', 'id')
     )
 
     is_super = request.user.is_superuser
@@ -1407,10 +1427,6 @@ def jobs_all(request):
         for value, label in Job.Status.choices
     ]
 
-    if is_super:
-        for j in jobs:
-            j.edit_form = AdminJobEditForm(instance=j)
-
     return render(
         request,
         'planner/jobs_all.html',
@@ -1431,6 +1447,7 @@ def jobs_all(request):
             'total': total,
             'shown': len(jobs),
             'next_query': request.GET.urlencode(),
+            'edit_form': AdminJobEditForm() if is_super else None,
         },
     )
 
@@ -1462,6 +1479,36 @@ def job_paste_snippet(request, pk: int):
             'job_date': str(found['job_date']) if found.get('job_date') else '',
         }
     )
+
+
+@login_required
+@user_passes_test(_superuser_required)
+@require_GET
+def job_admin_fields(request, pk: int):
+    """One job's edit values. Loaded when Edit is opened, not with the list."""
+    job = get_object_or_404(
+        Job.objects.only(
+            'user_id',
+            'job_date',
+            'reference',
+            'location',
+            'appointment_type',
+            'work_type',
+            'status',
+            'notes',
+        ),
+        pk=pk,
+    )
+    return JsonResponse({
+        'user_id': job.user_id or '',
+        'job_date': job.job_date.isoformat() if job.job_date else '',
+        'reference': job.reference,
+        'location': job.location,
+        'appointment_type': job.appointment_type,
+        'work_type': job.work_type,
+        'status': job.status,
+        'notes': job.notes,
+    })
 
 
 @login_required
@@ -1808,6 +1855,92 @@ def phones(request):
             'contact_total': contacts.count(),
         },
     )
+
+
+@login_required
+def line_tests(request):
+    """Four job cards. Each one opens its own page."""
+    cards = list(LineTestCard.objects.prefetch_related('facts'))
+    return render(
+        request,
+        'planner/line_tests.html',
+        {
+            'line_jobs': line_test_home(cards),
+            'can_edit_line_tests': request.user.is_superuser,
+        },
+    )
+
+
+@login_required
+def line_test_job(request, slug):
+    """One job: its main card, then the notes and faults that belong to it."""
+    cards = list(LineTestCard.objects.prefetch_related('facts'))
+    menu = line_test_menu(cards, slug)
+    if menu is not None:
+        return render(
+            request,
+            'planner/line_test_menu.html',
+            {
+                'menu': menu,
+                'can_edit_line_tests': request.user.is_superuser,
+            },
+        )
+    job = next((item for item in line_test_jobs(cards) if item['slug'] == slug), None)
+    if job is None:
+        job = line_test_detail_job(cards, slug)
+    if job is None:
+        raise Http404
+    parent = line_test_parent(slug)
+    parent_card = next((card for card in cards if card.slug == parent), None) if parent else None
+    return render(
+        request,
+        'planner/line_test_job.html',
+        {
+            'job': job,
+            'back_url': reverse('line_test_job', args=[parent]) if parent else reverse('line_tests'),
+            'back_label': parent_card.button_label if parent_card else 'All jobs',
+            'can_edit_line_tests': request.user.is_superuser,
+        },
+    )
+
+
+@login_required
+@require_POST
+def line_test_save(request, slug):
+    """Update one help box. Only the admin account can change the shared notes."""
+    if not request.user.is_superuser:
+        return HttpResponseForbidden('Only an admin can edit line tests.')
+    card = get_object_or_404(LineTestCard, slug=slug)
+    title = (request.POST.get('title') or '').strip()
+    if not title:
+        return redirect(line_test_return_path((request.POST.get('return_job') or '').strip(), card.slug))
+    button = (request.POST.get('button') or '').strip() or title
+    card.title = title[:160]
+    card.button_label = button[:80]
+    card.summary = (request.POST.get('summary') or '').strip()
+    card.save(update_fields=['title', 'button_label', 'summary'])
+
+    ids = request.POST.getlist('fact_id')
+    labels = request.POST.getlist('fact_label')
+    bodies = request.POST.getlist('fact_body')
+    keep = []
+    for index, (fact_id, label, body) in enumerate(zip(ids, labels, bodies)):
+        body = (body or '').strip()
+        if not body:
+            continue
+        label = (label or '').strip() or 'Note'
+        fact = None
+        if str(fact_id).isdigit():
+            fact = card.facts.filter(pk=int(fact_id)).first()
+        if fact is None:
+            fact = LineTestFact(card=card)
+        fact.label = label[:80]
+        fact.body = body
+        fact.sort_order = (index + 1) * 10
+        fact.save()
+        keep.append(fact.pk)
+    card.facts.exclude(pk__in=keep).delete()
+    return redirect(line_test_return_path((request.POST.get('return_job') or '').strip(), card.slug))
 
 
 def _van_kit_redirect(filter_key: str = 'todo'):

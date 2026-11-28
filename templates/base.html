@@ -30,6 +30,7 @@
         <a href="{% url 'earnings' %}" {% if url_name == 'earnings' %}class="is-current" aria-current="page"{% endif %}>Earnings</a>
         <a href="{% url 'obas' %}" {% if url_name == 'obas' %}class="is-current" aria-current="page"{% endif %}>OBAS</a>
         <a href="{% url 'phones' %}" {% if url_name == 'phones' %}class="is-current" aria-current="page"{% endif %}>Phones</a>
+        <a href="{% url 'line_tests' %}" {% if url_name == 'line_tests' or url_name == 'line_test_job' %}class="is-current" aria-current="page"{% endif %}>Line tests</a>
         <a href="{% url 'settings' %}" {% if url_name == 'settings' %}class="is-current" aria-current="page"{% endif %}>Start point</a>
         {% if user.is_superuser %}
         <details class="nav-menu{% if url_name == 'engineers' or url_name == 'bulk_pastes' or url_name == 'bulk_paste_detail' or url_name == 'audit_logs' or url_name == 'van_kit' %} is-current{% endif %}">
@@ -238,7 +239,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.6 4-2 1.2a12 12 0 0 0 5.2 5.2L16.2 11 20 12.6V16a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 3z"/></svg>
       <span>Phones</span>
     </a>
-    <button type="button" class="tab{% if url_name == 'settings' or url_name == 'engineers' or url_name == 'bulk_pastes' or url_name == 'bulk_paste_detail' or url_name == 'audit_logs' or url_name == 'van_kit' %} is-active{% endif %}" id="nav-more" aria-expanded="false" aria-controls="nav-more-sheet">
+    <button type="button" class="tab{% if url_name == 'line_tests' or url_name == 'line_test_job' or url_name == 'settings' or url_name == 'engineers' or url_name == 'bulk_pastes' or url_name == 'bulk_paste_detail' or url_name == 'audit_logs' or url_name == 'van_kit' %} is-active{% endif %}" id="nav-more" aria-expanded="false" aria-controls="nav-more-sheet">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
       <span>More</span>
     </button>
@@ -249,6 +250,7 @@
         <strong>More</strong>
         <button type="button" class="more-close" data-close-more aria-label="Close">×</button>
       </div>
+      <a class="more-link{% if url_name == 'line_tests' or url_name == 'line_test_job' %} is-active{% endif %}" href="{% url 'line_tests' %}">Line tests</a>
       <a class="more-link{% if url_name == 'settings' %} is-active{% endif %}" href="{% url 'settings' %}">Start point</a>
       {% if user.is_superuser %}
       <p class="more-label">Manage</p>

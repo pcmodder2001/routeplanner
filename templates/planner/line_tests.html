@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Line tests · Route Planner{% endblock %}
+{% block body_class %}page-line-home{% endblock %}
+
+{% block content %}
+<section class="hero-bar">
+  <div>
+    <h1>Line tests</h1>
+    <p class="lede">Pick the job.</p>
+    {% if can_edit_line_tests %}
+    <p class="lede">Open a box and press Edit to change the wording. Only the admin account sees that.</p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="job-squares" role="list">
+  {% for job in line_jobs %}
+  <a class="job-square job-square-{{ job.slug }}" role="listitem" href="{% url 'line_test_job' job.slug %}">{{ job.card.button_label }}</a>
+  {% endfor %}
+</div>
+{% endblock %}
