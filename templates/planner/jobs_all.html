@@ -8,9 +8,9 @@
     <h1>All jobs</h1>
     <p class="lede">
       {% if is_super %}
-      Every job in the system — filter by status, engineer, date, or search. Open a row to edit.
+      Every job in the system — filter by status, engineer, date, or search. Tap a row for details, photos, and paste.
       {% else %}
-      Your jobs across every day — pending, complete, failed, MPU, and more.
+      Your jobs across every day — tap a row for details, photos, and the original paste when available.
       {% endif %}
     </p>
   </div>
@@ -63,6 +63,7 @@
 
 {% if jobs %}
 <p class="audit-count meta">Showing {{ shown }} of {{ total }}</p>
+<div hidden>{% csrf_token %}</div>
 <div class="panel jobs-table-wrap">
   <table class="earnings-table jobs-all-table">
     <thead>
@@ -75,17 +76,25 @@
         <th>Type</th>
         <th>Status</th>
         <th>Rate</th>
-        <th></th>
       </tr>
     </thead>
     <tbody>
       {% for job in jobs %}
-      <tr class="status-{{ job.status }}">
+      <tr class="status-{{ job.status }} job-row-clickable"
+          tabindex="0"
+          role="button"
+          data-detail-url="{% url 'job_detail' job.pk %}"
+          aria-label="Open job {% if job.reference %}{{ job.reference }}{% else %}{{ job.geocode_display|default:job.location }}{% endif %}">
         <td class="nowrap">{{ job.job_date|date:"D j M" }}</td>
         {% if is_super %}
         <td>{% if job.user %}{{ job.user.username }}{% else %}—{% endif %}</td>
         {% endif %}
-        <td>{% if job.reference %}<code>{{ job.reference }}</code>{% else %}—{% endif %}</td>
+        <td>
+          {% if job.reference %}<code>{{ job.reference }}</code>{% else %}—{% endif %}
+          {% with n=job.photos.all|length %}
+          {% if n %}<span class="job-photo-count" title="{{ n }} photo{{ n|pluralize }}">{{ n }} photo{{ n|pluralize }}</span>{% endif %}
+          {% endwith %}
+        </td>
         <td>{{ job.geocode_display|default:job.location }}</td>
         <td>{{ job.appointment_short }}</td>
         <td>{{ job.work_type_label|default:"—" }}</td>
@@ -102,30 +111,6 @@
           {{ job.effective_rate_display|default:"—" }}
           {% endif %}
         </td>
-        <td class="nowrap job-row-actions">
-          <button type="button" class="btn btn-ghost btn-tiny job-photos-toggle"
-                  data-target="job-photos-{{ job.pk }}"
-                  aria-expanded="false"
-                  aria-controls="job-photos-{{ job.pk }}">
-            Photos{% with n=job.photos.all|length %}{% if n %} ({{ n }}){% endif %}{% endwith %}
-          </button>
-          {% if is_super %}
-          <button type="button" class="btn btn-ghost btn-tiny job-edit-toggle"
-                  data-fields-url="{% url 'job_admin_fields' job.pk %}"
-                  data-edit-url="{% url 'job_admin_edit' job.pk %}"
-                  aria-expanded="false">Edit</button>
-          {% if job.reference %}
-          <button type="button" class="btn btn-ghost btn-tiny job-paste-btn"
-                  data-paste-url="{% url 'job_paste_snippet' job.pk %}"
-                  data-ref="{{ job.reference }}">Paste</button>
-          {% endif %}
-          {% endif %}
-        </td>
-      </tr>
-      <tr class="job-photos-row" id="job-photos-{{ job.pk }}" hidden>
-        <td colspan="{% if is_super %}9{% else %}8{% endif %}">
-          {% include 'planner/_job_photos.html' with job=job next_path=request.get_full_path %}
-        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -133,28 +118,23 @@
 </div>
 {% if is_super and edit_form %}
 <template id="job-edit-template">
-  <tr class="job-edit-row">
-    <td colspan="9">
-      <form method="post" action="" class="job-edit-form">
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ request.get_full_path }}">
-        <div class="job-edit-grid">
-          <label>Engineer {{ edit_form.user }}</label>
-          <label>Date {{ edit_form.job_date }}</label>
-          <label>Ref {{ edit_form.reference }}</label>
-          <label>Slot {{ edit_form.appointment_type }}</label>
-          <label>Work type {{ edit_form.work_type }}</label>
-          <label>Status {{ edit_form.status }}</label>
-          <label class="job-edit-wide">Address {{ edit_form.location }}</label>
-          <label class="job-edit-wide">Notes {{ edit_form.notes }}</label>
-        </div>
-        <div class="job-edit-actions">
-          <button type="submit" class="btn btn-primary btn-tiny">Save</button>
-          <button type="button" class="btn btn-ghost btn-tiny job-edit-cancel">Cancel</button>
-        </div>
-      </form>
-    </td>
-  </tr>
+  <form method="post" action="" class="job-edit-form job-edit-swal-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="job-edit-grid">
+      <label>Engineer {{ edit_form.user }}</label>
+      <label>Date {{ edit_form.job_date }}</label>
+      <label>Ref {{ edit_form.reference }}</label>
+      <label>Slot {{ edit_form.appointment_type }}</label>
+      <label>Work type {{ edit_form.work_type }}</label>
+      <label>Status {{ edit_form.status }}</label>
+      <label class="job-edit-wide">Address {{ edit_form.location }}</label>
+      <label class="job-edit-wide">Notes {{ edit_form.notes }}</label>
+    </div>
+    <div class="job-edit-actions">
+      <button type="submit" class="btn btn-primary btn-tiny">Save</button>
+    </div>
+  </form>
 </template>
 {% endif %}
 {% else %}
@@ -169,132 +149,257 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-document.querySelectorAll('.job-photos-toggle').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const id = btn.getAttribute('data-target');
-    const row = id ? document.getElementById(id) : null;
-    if (!row) return;
-    const open = row.hasAttribute('hidden');
-    row.toggleAttribute('hidden', !open);
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  });
-});
-</script>
-{% if is_super %}
+{% if jobs %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-const editTemplate = document.getElementById('job-edit-template');
-let openEdit = null;
+const IS_SUPER = {{ is_super|yesno:"true,false" }};
+const NEXT_PATH_LITERAL = "{{ request.get_full_path|escapejs }}";
 
-function closeJobEdit() {
-  if (openEdit) {
-    openEdit.row.remove();
-    openEdit.button.setAttribute('aria-expanded', 'false');
-    openEdit.button.textContent = 'Edit';
-    openEdit = null;
-  }
+function csrfToken() {
+  const el = document.querySelector('[name=csrfmiddlewaretoken]');
+  return el ? el.value : '';
 }
 
-function fillJobEdit(form, job) {
-  form.querySelector('[name="user"]').value = job.user_id || '';
-  form.querySelector('[name="job_date"]').value = job.job_date || '';
-  form.querySelector('[name="reference"]').value = job.reference || '';
-  form.querySelector('[name="location"]').value = job.location || '';
-  form.querySelector('[name="appointment_type"]').value = job.appointment_type || '';
-  form.querySelector('[name="work_type"]').value = job.work_type || '';
-  form.querySelector('[name="status"]').value = job.status || '';
-  form.querySelector('[name="notes"]').value = job.notes || '';
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[c]));
 }
 
-document.querySelectorAll('.job-edit-toggle').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    if (openEdit && openEdit.button === btn) {
-      closeJobEdit();
-      return;
-    }
-    closeJobEdit();
-    const fieldsUrl = btn.getAttribute('data-fields-url');
-    btn.disabled = true;
-    fetch(fieldsUrl, { headers: { 'Accept': 'application/json' } })
-      .then((r) => {
-        if (!r.ok) throw new Error('load failed');
-        return r.json();
-      })
-      .then((job) => {
-        btn.disabled = false;
-        const row = editTemplate.content.cloneNode(true).querySelector('tr');
-        const form = row.querySelector('form');
-        form.action = btn.getAttribute('data-edit-url');
-        fillJobEdit(form, job);
-        row.querySelector('.job-edit-cancel').addEventListener('click', closeJobEdit);
-        btn.closest('tr').after(row);
-        btn.setAttribute('aria-expanded', 'true');
-        btn.textContent = 'Close';
-        openEdit = { row: row, button: btn };
-      })
-      .catch(() => {
-        btn.disabled = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'Could not open this job',
-          text: 'Try again',
-          customClass: { confirmButton: 'btn btn-primary' },
-          buttonsStyling: false,
-        });
-      });
-  });
-});
+function detailRow(label, value, { mono = false, wide = false } = {}) {
+  if (!value) return '';
+  const body = mono ? `<code>${escapeHtml(value)}</code>` : escapeHtml(value);
+  return `<div class="job-detail-row${wide ? ' is-wide' : ''}"><span>${escapeHtml(label)}</span><strong>${body}</strong></div>`;
+}
 
-document.querySelectorAll('.job-paste-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const url = btn.getAttribute('data-paste-url');
-    const ref = btn.getAttribute('data-ref') || 'Job';
-    btn.disabled = true;
-    fetch(url, { headers: { 'Accept': 'application/json' } })
-      .then((r) => r.json().then((j) => ({ status: r.status, body: j })))
-      .then((res) => {
-        btn.disabled = false;
-        if (!res.body.ok) {
-          Swal.fire({
-            icon: 'info',
-            title: ref,
-            text: res.body.error || 'No paste found for this job.',
-            customClass: { confirmButton: 'btn btn-primary' },
-            buttonsStyling: false,
-          });
-          return;
-        }
-        const when = res.body.paste_at
-          ? new Date(res.body.paste_at).toLocaleString()
-          : '';
-        Swal.fire({
+function showPaste(job) {
+  const ref = job.reference || 'Job';
+  const url = job.paste_url;
+  return fetch(url, { headers: { 'Accept': 'application/json' } })
+    .then((r) => r.json().then((j) => ({ status: r.status, body: j })))
+    .then((res) => {
+      if (!res.body.ok) {
+        return Swal.fire({
+          icon: 'info',
           title: ref,
-          html:
-            (when ? '<p class="meta" style="margin:0 0 0.5rem">From paste ' + when + '</p>' : '')
-            + '<pre class="job-paste-pre">'
-            + String(res.body.block || '').replace(/[&<>]/g, (c) =>
-                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
-            + '</pre>',
-          width: '36rem',
-          confirmButtonText: 'Close',
-          customClass: {
-            popup: 'job-paste-swal',
-            confirmButton: 'btn btn-primary',
-          },
-          buttonsStyling: false,
-        });
-      })
-      .catch(() => {
-        btn.disabled = false;
-        Swal.fire({
-          icon: 'error',
-          title: 'Could not load paste',
-          text: 'Try again',
+          text: res.body.error || 'No paste found for this job.',
           customClass: { confirmButton: 'btn btn-primary' },
           buttonsStyling: false,
         });
+      }
+      const when = res.body.paste_at
+        ? new Date(res.body.paste_at).toLocaleString()
+        : '';
+      return Swal.fire({
+        title: ref,
+        html:
+          (when ? `<p class="meta" style="margin:0 0 0.5rem">From paste ${escapeHtml(when)}</p>` : '')
+          + `<pre class="job-paste-pre">${escapeHtml(res.body.block || '')}</pre>`,
+        width: '36rem',
+        confirmButtonText: 'Close',
+        showDenyButton: true,
+        denyButtonText: 'Back',
+        customClass: {
+          popup: 'job-paste-swal',
+          confirmButton: 'btn btn-primary',
+          denyButton: 'btn btn-ghost',
+        },
+        buttonsStyling: false,
+      }).then((result) => {
+        if (result.isDenied) openJobDetail(job._detailUrl);
       });
+    })
+    .catch(() => Swal.fire({
+      icon: 'error',
+      title: 'Could not load paste',
+      text: 'Try again',
+      customClass: { confirmButton: 'btn btn-primary' },
+      buttonsStyling: false,
+    }));
+}
+
+function showPhotos(job) {
+  const photos = job.photos || [];
+  const grid = photos.length
+    ? `<ul class="photo-grid job-detail-photo-grid">${photos.map((photo, index) => `
+        <li class="photo-item">
+          <a class="photo-thumb" href="${escapeHtml(photo.url)}" target="_blank" rel="noopener">
+            <img src="${escapeHtml(photo.url)}" alt="Job photo ${index + 1}" loading="lazy">
+          </a>
+          <form method="post" action="${escapeHtml(photo.delete_url)}" class="photo-delete"
+                onsubmit="return confirm('Remove this photo?');">
+            <input type="hidden" name="csrfmiddlewaretoken" value="${escapeHtml(csrfToken())}">
+            <input type="hidden" name="next" value="${escapeHtml(NEXT_PATH_LITERAL)}">
+            <button type="submit" class="btn-icon photo-delete-btn" title="Remove photo" aria-label="Remove photo">×</button>
+          </form>
+        </li>`).join('')}</ul>`
+    : '<p class="meta">No photos on this job yet.</p>';
+
+  const upload = `
+    <form method="post" action="${escapeHtml(job.upload_url)}" enctype="multipart/form-data" class="photo-upload">
+      <input type="hidden" name="csrfmiddlewaretoken" value="${escapeHtml(csrfToken())}">
+      <input type="hidden" name="next" value="${escapeHtml(NEXT_PATH_LITERAL)}">
+      <label class="photo-pick">
+        <span class="btn btn-tiny">Add photos</span>
+        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple
+               onchange="if (this.files && this.files.length) this.form.requestSubmit()">
+      </label>
+    </form>`;
+
+  return Swal.fire({
+    title: job.reference ? `Photos · ${job.reference}` : 'Photos',
+    html: `<div class="job-detail-photos">${grid}${upload}</div>`,
+    width: '32rem',
+    confirmButtonText: 'Close',
+    showDenyButton: true,
+    denyButtonText: 'Back',
+    customClass: {
+      popup: 'job-detail-swal',
+      confirmButton: 'btn btn-primary',
+      denyButton: 'btn btn-ghost',
+    },
+    buttonsStyling: false,
+  }).then((result) => {
+    if (result.isDenied) openJobDetail(job._detailUrl);
+  });
+}
+
+function showEdit(job) {
+  const editTemplate = document.getElementById('job-edit-template');
+  if (!editTemplate) return;
+  return fetch(job.edit_fields_url, { headers: { 'Accept': 'application/json' } })
+    .then((r) => {
+      if (!r.ok) throw new Error('load failed');
+      return r.json();
+    })
+    .then((fields) => {
+      const form = editTemplate.content.cloneNode(true).querySelector('form');
+      form.action = job.edit_url;
+      form.querySelector('[name="user"]').value = fields.user_id || '';
+      form.querySelector('[name="job_date"]').value = fields.job_date || '';
+      form.querySelector('[name="reference"]').value = fields.reference || '';
+      form.querySelector('[name="location"]').value = fields.location || '';
+      form.querySelector('[name="appointment_type"]').value = fields.appointment_type || '';
+      form.querySelector('[name="work_type"]').value = fields.work_type || '';
+      form.querySelector('[name="status"]').value = fields.status || '';
+      form.querySelector('[name="notes"]').value = fields.notes || '';
+      return Swal.fire({
+        title: 'Edit job',
+        html: form,
+        width: '36rem',
+        showConfirmButton: false,
+        showDenyButton: true,
+        denyButtonText: 'Back',
+        customClass: {
+          popup: 'job-detail-swal',
+          denyButton: 'btn btn-ghost',
+        },
+        buttonsStyling: false,
+      }).then((result) => {
+        if (result.isDenied) openJobDetail(job._detailUrl);
+      });
+    })
+    .catch(() => Swal.fire({
+      icon: 'error',
+      title: 'Could not open this job',
+      text: 'Try again',
+      customClass: { confirmButton: 'btn btn-primary' },
+      buttonsStyling: false,
+    }));
+}
+
+function openJobDetail(detailUrl) {
+  return fetch(detailUrl, { headers: { 'Accept': 'application/json' } })
+    .then((r) => {
+      if (!r.ok) throw new Error('load failed');
+      return r.json();
+    })
+    .then((job) => {
+      job._detailUrl = detailUrl;
+      const title = job.reference
+        ? escapeHtml(job.reference)
+        : escapeHtml(job.address || 'Job');
+      const html = `
+        <div class="job-detail">
+          <div class="job-detail-grid">
+            ${detailRow('Date', job.job_date_display)}
+            ${IS_SUPER ? detailRow('Engineer', job.engineer) : ''}
+            ${detailRow('Ref', job.reference, { mono: true })}
+            ${detailRow('Slot', job.appointment)}
+            ${detailRow('Type', job.work_type)}
+            ${detailRow('Status', job.status)}
+            ${detailRow('Rate', job.rate)}
+            ${detailRow('Address', job.address, { wide: true })}
+            ${job.geocode_display && job.location && job.geocode_display.toUpperCase() !== job.location.toUpperCase()
+              ? detailRow('Entered', job.location, { wide: true })
+              : ''}
+            ${detailRow('Notes', job.notes, { wide: true })}
+          </div>
+          <div class="job-detail-actions">
+            <button type="button" class="btn btn-tiny btn-primary" data-action="photos">
+              Photos${job.photo_count ? ` (${job.photo_count})` : ''}
+            </button>
+            <button type="button" class="btn btn-tiny" data-action="paste" ${job.has_paste ? '' : 'disabled'}>
+              ${job.has_paste ? 'Show paste' : 'No paste'}
+            </button>
+            ${job.can_edit ? '<button type="button" class="btn btn-tiny btn-ghost" data-action="edit">Edit</button>' : ''}
+          </div>
+        </div>`;
+
+      return Swal.fire({
+        title,
+        html,
+        width: '34rem',
+        showConfirmButton: true,
+        confirmButtonText: 'Close',
+        customClass: {
+          popup: 'job-detail-swal',
+          confirmButton: 'btn btn-primary',
+        },
+        buttonsStyling: false,
+        didOpen: (popup) => {
+          popup.querySelector('[data-action="photos"]')?.addEventListener('click', () => {
+            Swal.close();
+            showPhotos(job);
+          });
+          const pasteBtn = popup.querySelector('[data-action="paste"]');
+          if (pasteBtn && !pasteBtn.disabled) {
+            pasteBtn.addEventListener('click', () => {
+              Swal.close();
+              showPaste(job);
+            });
+          }
+          popup.querySelector('[data-action="edit"]')?.addEventListener('click', () => {
+            Swal.close();
+            showEdit(job);
+          });
+        },
+      });
+    })
+    .catch(() => Swal.fire({
+      icon: 'error',
+      title: 'Could not open this job',
+      text: 'Try again',
+      customClass: { confirmButton: 'btn btn-primary' },
+      buttonsStyling: false,
+    }));
+}
+
+document.querySelectorAll('.job-row-clickable').forEach((row) => {
+  const open = () => {
+    const url = row.getAttribute('data-detail-url');
+    if (url) openJobDetail(url);
+  };
+  row.addEventListener('click', open);
+  row.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      open();
+    }
   });
 });
 </script>

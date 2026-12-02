@@ -21,6 +21,7 @@ from django.http import (
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .acting import (
@@ -1575,11 +1576,70 @@ def jobs_all(request):
 
 
 @login_required
-@user_passes_test(_superuser_required)
+@require_GET
+def job_detail(request, pk: int):
+    """Job summary + photos for the all-jobs popup (owner or superuser)."""
+    job = _accessible_job(request, pk)
+    # Reload with relations used in the popup payload.
+    job = get_object_or_404(
+        Job.objects.select_related('user').prefetch_related(
+            Prefetch('photos', queryset=JobPhoto.objects.order_by('created_at', 'id'))
+        ),
+        pk=job.pk,
+    )
+    photos = [
+        {
+            'id': photo.pk,
+            'url': reverse('job_photo_file', args=[job.pk, photo.pk]),
+            'delete_url': reverse('delete_job_photo', args=[job.pk, photo.pk]),
+        }
+        for photo in job.photos.all()
+    ]
+    has_paste = bool(job.reference and find_paste_block_for_job(job))
+    rate = job.effective_rate_display or ''
+    if job.status == Job.Status.FAILED and job.work_rate_display:
+        rate = f'£0.00 (was {job.work_rate_display})'
+    elif job.status == Job.Status.MPU:
+        rate = '£15.00'
+    elif job.status == Job.Status.SKIPPED:
+        rate = '—'
+
+    return JsonResponse(
+        {
+            'ok': True,
+            'id': job.pk,
+            'job_date': job.job_date.isoformat() if job.job_date else '',
+            'job_date_display': (
+                date_format(job.job_date, 'D j M Y') if job.job_date else ''
+            ),
+            'reference': job.reference or '',
+            'location': job.location or '',
+            'geocode_display': job.geocode_display or '',
+            'address': job.geocode_display or job.location or '',
+            'appointment': job.appointment_short,
+            'work_type': job.work_type_label or '',
+            'status': job.get_status_display(),
+            'status_value': job.status,
+            'rate': rate,
+            'notes': job.notes or '',
+            'engineer': job.user.username if job.user_id else '',
+            'photos': photos,
+            'photo_count': len(photos),
+            'upload_url': reverse('upload_job_photos', args=[job.pk]),
+            'has_paste': has_paste,
+            'paste_url': reverse('job_paste_snippet', args=[job.pk]),
+            'can_edit': request.user.is_superuser,
+            'edit_fields_url': reverse('job_admin_fields', args=[job.pk]),
+            'edit_url': reverse('job_admin_edit', args=[job.pk]),
+        }
+    )
+
+
+@login_required
 @require_GET
 def job_paste_snippet(request, pk: int):
     """Return the single Jin paste block for a job (from BulkPasteLog)."""
-    job = get_object_or_404(Job.objects.select_related('user'), pk=pk)
+    job = _accessible_job(request, pk)
     found = find_paste_block_for_job(job)
     if not found:
         return JsonResponse(

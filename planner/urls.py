@@ -19,6 +19,7 @@ urlpatterns = [
     path('van-kit/reset-ordered/', views.van_kit_reset_ordered, name='van_kit_reset_ordered'),
     path('', views.dashboard, name='dashboard'),
     path('jobs/', views.jobs_all, name='jobs_all'),
+    path('jobs/<int:pk>/detail/', views.job_detail, name='job_detail'),
     path('jobs/<int:pk>/admin-edit/', views.job_admin_edit, name='job_admin_edit'),
     path('jobs/<int:pk>/admin-fields/', views.job_admin_fields, name='job_admin_fields'),
     path('jobs/<int:pk>/paste/', views.job_paste_snippet, name='job_paste_snippet'),
