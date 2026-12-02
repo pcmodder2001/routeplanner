@@ -170,10 +170,9 @@ function escapeHtml(value) {
   }[c]));
 }
 
-function detailRow(label, value, { mono = false, wide = false } = {}) {
-  if (!value) return '';
-  const body = mono ? `<code>${escapeHtml(value)}</code>` : escapeHtml(value);
-  return `<div class="job-detail-row${wide ? ' is-wide' : ''}"><span>${escapeHtml(label)}</span><strong>${body}</strong></div>`;
+function detailTag(label, className) {
+  if (!label) return '';
+  return `<span class="tag ${className || ''}">${escapeHtml(label)}</span>`;
 }
 
 function showPaste(job) {
@@ -320,26 +319,32 @@ function openJobDetail(detailUrl) {
     })
     .then((job) => {
       job._detailUrl = detailUrl;
-      const title = job.reference
-        ? escapeHtml(job.reference)
-        : escapeHtml(job.address || 'Job');
+      const entered = job.geocode_display && job.location
+        && job.geocode_display.toUpperCase() !== job.location.toUpperCase()
+        ? job.location
+        : '';
+      const metaBits = [
+        job.job_date_display ? escapeHtml(job.job_date_display) : '',
+        IS_SUPER && job.engineer ? escapeHtml(job.engineer) : '',
+        job.rate ? `<span class="job-summary-rate">${escapeHtml(job.rate)}</span>` : '',
+        job.photo_count ? `${job.photo_count} photo${job.photo_count === 1 ? '' : 's'}` : '',
+      ].filter(Boolean).join('<span class="job-summary-dot" aria-hidden="true">·</span>');
+
       const html = `
-        <div class="job-detail">
-          <div class="job-detail-grid">
-            ${detailRow('Date', job.job_date_display)}
-            ${IS_SUPER ? detailRow('Engineer', job.engineer) : ''}
-            ${detailRow('Ref', job.reference, { mono: true })}
-            ${detailRow('Slot', job.appointment)}
-            ${detailRow('Type', job.work_type)}
-            ${detailRow('Status', job.status)}
-            ${detailRow('Rate', job.rate)}
-            ${detailRow('Address', job.address, { wide: true })}
-            ${job.geocode_display && job.location && job.geocode_display.toUpperCase() !== job.location.toUpperCase()
-              ? detailRow('Entered', job.location, { wide: true })
-              : ''}
-            ${detailRow('Notes', job.notes, { wide: true })}
+        <div class="job-summary">
+          <div class="job-summary-top${job.appointment_type ? ` type-${escapeHtml(job.appointment_type)}` : ''}">
+            ${job.reference ? `<p class="job-summary-ref"><span>Ref</span><code>${escapeHtml(job.reference)}</code></p>` : ''}
+            <h3 class="job-summary-address">${escapeHtml(job.address || 'Job')}</h3>
+            ${entered ? `<p class="job-summary-entered">Entered as ${escapeHtml(entered)}</p>` : ''}
+            <div class="job-summary-tags">
+              ${detailTag(job.appointment, job.appointment_type ? `tag-${escapeHtml(job.appointment_type)}` : '')}
+              ${detailTag(job.work_type, job.work_type_value ? `tag-work tag-${escapeHtml(job.work_type_value)}` : 'tag-work')}
+              ${detailTag(job.status, job.status_value ? `tag-status tag-status-${escapeHtml(job.status_value)}` : 'tag-status')}
+            </div>
+            ${metaBits ? `<div class="job-summary-meta">${metaBits}</div>` : ''}
           </div>
-          <div class="job-detail-actions">
+          ${job.notes ? `<div class="job-summary-notes"><span>Notes</span><p>${escapeHtml(job.notes)}</p></div>` : ''}
+          <div class="job-summary-actions">
             <button type="button" class="btn btn-tiny btn-primary" data-action="photos">
               Photos${job.photo_count ? ` (${job.photo_count})` : ''}
             </button>
@@ -351,14 +356,16 @@ function openJobDetail(detailUrl) {
         </div>`;
 
       return Swal.fire({
-        title,
+        title: false,
         html,
-        width: '34rem',
+        width: '28rem',
         showConfirmButton: true,
         confirmButtonText: 'Close',
         customClass: {
-          popup: 'job-detail-swal',
-          confirmButton: 'btn btn-primary',
+          popup: 'job-summary-swal',
+          htmlContainer: 'job-summary-swal-body',
+          actions: 'job-summary-swal-actions',
+          confirmButton: 'btn btn-ghost',
         },
         buttonsStyling: false,
         didOpen: (popup) => {
