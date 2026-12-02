@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Engineers · Route Planner{% endblock %}
+{% block body_class %}page-engineers{% endblock %}
 
 {% block content %}
 <section class="hero-bar">
@@ -10,40 +11,103 @@
 </section>
 
 {% if engineers %}
-<ul class="engineer-list">
+<div class="engineer-toolbar panel">
+  <label class="engineer-search">
+    <span class="visually-hidden">Search engineers</span>
+    <input class="input" type="search" id="engineer-filter" placeholder="Search by name…" autocomplete="off">
+  </label>
+  <p class="meta engineer-count" id="engineer-count">{{ engineers|length }} engineer{{ engineers|length|pluralize }}</p>
+</div>
+
+<ul class="engineer-list" id="engineer-list">
   {% for eng in engineers %}
-  <li class="engineer-card {% if view_as_user and view_as_user.pk == eng.pk %}is-active{% endif %}">
-    <div class="engineer-info">
-      <strong>{{ eng.username }}</strong>
-      <span class="meta">
-        {{ eng.pending_count }} pending
-        · {{ eng.job_count }} total
-        {% if eng.fail_rate != None %}
-        · <span class="earn-fail" title="Failed ÷ non-pending jobs">{{ eng.fail_rate }}% fail</span>
-        <span class="meta">({{ eng.failed_count }}/{{ eng.decided_count }})</span>
-        {% else %}
-        · <span class="meta">no fail rate yet</span>
+  <li class="engineer-card {% if view_as_user and view_as_user.pk == eng.pk %}is-active{% endif %}{% if eng.pk == user.pk %}is-you{% endif %}"
+      data-name="{{ eng.username|lower }}">
+    <div class="engineer-avatar" aria-hidden="true">{{ eng.username|make_list|first|upper }}</div>
+    <div class="engineer-main">
+      <div class="engineer-heading">
+        <strong class="engineer-name">{{ eng.username }}</strong>
+        {% if view_as_user and view_as_user.pk == eng.pk %}
+        <span class="engineer-badge is-viewing">Currently viewing</span>
+        {% elif eng.pk == user.pk %}
+        <span class="engineer-badge is-you">You</span>
         {% endif %}
-        {% if eng.is_superuser %}· superuser{% endif %}
-      </span>
+        {% if eng.is_superuser %}
+        <span class="engineer-badge is-admin">Admin</span>
+        {% endif %}
+      </div>
+      <div class="engineer-stats">
+        <span class="engineer-stat {% if eng.pending_count %}is-pending{% endif %}">
+          <strong>{{ eng.pending_count }}</strong> pending
+        </span>
+        <span class="engineer-stat">
+          <strong>{{ eng.job_count }}</strong> total
+        </span>
+        {% if eng.fail_rate != None %}
+        <span class="engineer-stat is-fail" title="Failed ÷ non-pending jobs ({{ eng.failed_count }}/{{ eng.decided_count }})">
+          <strong>{{ eng.fail_rate }}%</strong> fail
+        </span>
+        {% else %}
+        <span class="engineer-stat is-muted">No fail rate yet</span>
+        {% endif %}
+      </div>
     </div>
-    {% if eng.pk == user.pk %}
-    <form method="post" action="{% url 'stop_view_as' %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-ghost">Your account</button>
-    </form>
-    {% else %}
-    <form method="post" action="{% url 'view_as_user' eng.pk %}">
-      {% csrf_token %}
-      <button type="submit" class="btn btn-primary">View route</button>
-    </form>
-    {% endif %}
+    <div class="engineer-action">
+      {% if eng.pk == user.pk %}
+      <form method="post" action="{% url 'stop_view_as' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost">{% if view_as_user %}Back to you{% else %}Your account{% endif %}</button>
+      </form>
+      {% else %}
+      <form method="post" action="{% url 'view_as_user' eng.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">View route</button>
+      </form>
+      {% endif %}
+    </div>
   </li>
   {% endfor %}
 </ul>
+<p class="empty panel engineer-empty" id="engineer-empty" hidden>No engineers match that search.</p>
 {% else %}
 <div class="empty panel">
   <p>No active accounts yet.</p>
 </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if engineers %}
+<script>
+(function () {
+  const input = document.getElementById('engineer-filter');
+  const list = document.getElementById('engineer-list');
+  const empty = document.getElementById('engineer-empty');
+  const count = document.getElementById('engineer-count');
+  if (!input || !list) return;
+
+  const cards = Array.from(list.querySelectorAll('.engineer-card'));
+  const total = cards.length;
+
+  function refresh() {
+    const q = (input.value || '').trim().toLowerCase();
+    let shown = 0;
+    cards.forEach((card) => {
+      const name = card.getAttribute('data-name') || '';
+      const match = !q || name.includes(q);
+      card.hidden = !match;
+      if (match) shown += 1;
+    });
+    if (empty) empty.hidden = shown !== 0;
+    if (count) {
+      count.textContent = q
+        ? shown + ' of ' + total + ' engineer' + (total === 1 ? '' : 's')
+        : total + ' engineer' + (total === 1 ? '' : 's');
+    }
+  }
+
+  input.addEventListener('input', refresh);
+})();
+</script>
 {% endif %}
 {% endblock %}
