@@ -784,8 +784,10 @@ def set_job_status(job: Job, status: str, *, replan: bool = False) -> RoutePlan 
 
 
 def next_job_navigate_url(user) -> tuple[Job | None, str]:
-    """One-tap Google Maps directions to the next pending stop only."""
-    settings = EngineerSettings.for_user(user)
+    """One-tap Google Maps directions to the next pending stop only.
+
+    Origin is omitted so Maps uses the device's current location.
+    """
     route_date = planner_today()
     nxt = (
         Job.objects.filter(
@@ -800,32 +802,8 @@ def next_job_navigate_url(user) -> tuple[Job | None, str]:
     if not nxt or not nxt.is_geocoded:
         return None, ''
 
-    origin_lat = settings.start_lat
-    origin_lng = settings.start_lng
-    last_done = (
-        Job.objects.filter(
-            user=user,
-            job_date=route_date,
-            status__in=[Job.Status.DONE, Job.Status.MPU],
-            lat__isnull=False,
-        )
-        .order_by('-route_order', '-id')
-        .first()
-    )
-    if last_done and last_done.is_geocoded:
-        origin_lat, origin_lng = last_done.lat, last_done.lng
-
-    if origin_lat is None or origin_lng is None:
-        # No start — open maps to the destination only
-        url = (
-            'https://www.google.com/maps/dir/?api=1'
-            f'&destination={nxt.lat},{nxt.lng}&travelmode=driving'
-        )
-        return nxt, url
-
     url = (
         'https://www.google.com/maps/dir/?api=1'
-        f'&origin={origin_lat},{origin_lng}'
         f'&destination={nxt.lat},{nxt.lng}&travelmode=driving'
     )
     return nxt, url
