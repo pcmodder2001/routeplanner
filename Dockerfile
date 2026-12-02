@@ -17,7 +17,7 @@ COPY . .
 
 RUN sed -i 's/\r$//' /app/entrypoint.sh \
     && chmod +x /app/entrypoint.sh \
-    && mkdir -p /data /app/staticfiles \
+    && mkdir -p /data /data/media /app/staticfiles \
     && python manage.py collectstatic --noinput
 
 EXPOSE 8889

@@ -1,0 +1,34 @@
+{% comment %}
+  Expects: job, optional next_path (defaults to dashboard).
+  Photos can be added/removed regardless of job status.
+{% endcomment %}
+{% with photos=job.photos.all next_path=next_path|default:request.path %}
+<section class="job-photos" aria-label="Job photos">
+  {% if photos %}
+  <ul class="photo-grid">
+    {% for photo in photos %}
+    <li class="photo-item">
+      <a class="photo-thumb" href="{% url 'job_photo_file' job.pk photo.pk %}" target="_blank" rel="noopener">
+        <img src="{% url 'job_photo_file' job.pk photo.pk %}" alt="Job photo {{ forloop.counter }}" loading="lazy">
+      </a>
+      <form method="post" action="{% url 'delete_job_photo' job.pk photo.pk %}" class="photo-delete"
+            onsubmit="return confirm('Remove this photo?');">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_path }}">
+        <button type="submit" class="btn-icon photo-delete-btn" title="Remove photo" aria-label="Remove photo">×</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{% url 'upload_job_photos' job.pk %}" enctype="multipart/form-data" class="photo-upload">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next_path }}">
+    <label class="photo-pick">
+      <span class="btn btn-tiny">Add photos</span>
+      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple
+             onchange="if (this.files && this.files.length) this.form.requestSubmit()">
+    </label>
+  </form>
+</section>
+{% endwith %}

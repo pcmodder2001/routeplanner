@@ -12,6 +12,7 @@ services:
       ALLOWED_HOSTS: "*"
       CSRF_TRUSTED_ORIGINS: "https://plan.sitematrix.co.uk,http://localhost:8889,http://127.0.0.1:8889"
       SQLITE_PATH: /data/db.sqlite3
+      MEDIA_ROOT: /data/media
       USE_X_FORWARDED_PROTO: "1"
       # PostgreSQL (set these in .env to use Postgres instead of SQLite)
       DB_ENGINE: "${DB_ENGINE:-}"

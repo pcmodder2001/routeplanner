@@ -75,7 +75,7 @@
         <th>Type</th>
         <th>Status</th>
         <th>Rate</th>
-        {% if is_super %}<th></th>{% endif %}
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -102,8 +102,14 @@
           {{ job.effective_rate_display|default:"—" }}
           {% endif %}
         </td>
-        {% if is_super %}
         <td class="nowrap job-row-actions">
+          <button type="button" class="btn btn-ghost btn-tiny job-photos-toggle"
+                  data-target="job-photos-{{ job.pk }}"
+                  aria-expanded="false"
+                  aria-controls="job-photos-{{ job.pk }}">
+            Photos{% with n=job.photos.all|length %}{% if n %} ({{ n }}){% endif %}{% endwith %}
+          </button>
+          {% if is_super %}
           <button type="button" class="btn btn-ghost btn-tiny job-edit-toggle"
                   data-fields-url="{% url 'job_admin_fields' job.pk %}"
                   data-edit-url="{% url 'job_admin_edit' job.pk %}"
@@ -113,8 +119,13 @@
                   data-paste-url="{% url 'job_paste_snippet' job.pk %}"
                   data-ref="{{ job.reference }}">Paste</button>
           {% endif %}
+          {% endif %}
         </td>
-        {% endif %}
+      </tr>
+      <tr class="job-photos-row" id="job-photos-{{ job.pk }}" hidden>
+        <td colspan="{% if is_super %}9{% else %}8{% endif %}">
+          {% include 'planner/_job_photos.html' with job=job next_path=request.get_full_path %}
+        </td>
       </tr>
       {% endfor %}
     </tbody>
@@ -158,6 +169,18 @@
 {% endblock %}
 
 {% block scripts %}
+<script>
+document.querySelectorAll('.job-photos-toggle').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const id = btn.getAttribute('data-target');
+    const row = id ? document.getElementById(id) : null;
+    if (!row) return;
+    const open = row.hasAttribute('hidden');
+    row.toggleAttribute('hidden', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+});
+</script>
 {% if is_super %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>

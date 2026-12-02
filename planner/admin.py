@@ -6,6 +6,7 @@ from .models import (
     DayRoute,
     EngineerSettings,
     Job,
+    JobPhoto,
     ContactGroup,
     DirectoryContact,
     LineTestCard,
@@ -13,6 +14,13 @@ from .models import (
     ObasExchange,
     VanKitItem,
 )
+
+
+class JobPhotoInline(admin.TabularInline):
+    model = JobPhoto
+    extra = 0
+    readonly_fields = ('created_at', 'uploaded_by')
+    raw_id_fields = ('uploaded_by',)
 
 
 @admin.register(Job)
@@ -32,6 +40,7 @@ class JobAdmin(admin.ModelAdmin):
     list_filter = ('user', 'job_date', 'appointment_type', 'work_type', 'status')
     search_fields = ('location', 'reference', 'notes', 'user__username')
     raw_id_fields = ('user',)
+    inlines = [JobPhotoInline]
 
 
 @admin.register(EngineerSettings)

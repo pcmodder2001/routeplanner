@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from mimetypes import guess_type
 from urllib.parse import urlencode
 
 import json
@@ -7,9 +8,16 @@ import json
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.db.models import Count, Q
+from django.core.exceptions import ValidationError
+from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import Lower
-from django.http import Http404, HttpResponse, HttpResponseForbidden, JsonResponse
+from django.http import (
+    FileResponse,
+    Http404,
+    HttpResponse,
+    HttpResponseForbidden,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -39,6 +47,7 @@ from .forms import (
     AppointmentTypeForm,
     JobForm,
     JobNotesForm,
+    JobPhotoUploadForm,
     LoginForm,
     RegisterForm,
     SettingsForm,
@@ -69,6 +78,7 @@ from .models import (
     DayRoute,
     EngineerSettings,
     Job,
+    JobPhoto,
     DirectoryContact,
     LineTestCard,
     LineTestFact,
@@ -107,6 +117,23 @@ REMEMBER_ME_SECONDS = 60 * 60 * 24 * 90  # 90 days
 
 def _user_job(request, pk: int) -> Job:
     return get_object_or_404(Job, pk=pk, user=active_user(request))
+
+
+def _accessible_job(request, pk: int) -> Job:
+    """Own job (active planner) or any job for superusers."""
+    job = get_object_or_404(Job, pk=pk)
+    if request.user.is_superuser:
+        return job
+    if job.user_id == active_user(request).id:
+        return job
+    raise Http404()
+
+
+def _safe_redirect(request, fallback: str = 'dashboard'):
+    next_url = (request.POST.get('next') or request.GET.get('next') or '').strip()
+    if next_url.startswith('/') and not next_url.startswith('//'):
+        return redirect(next_url)
+    return redirect(fallback)
 
 
 def _superuser_required(user):
@@ -278,11 +305,17 @@ def stop_view_as(request):
 def dashboard(request):
     planner = active_user(request)
     day = planner_today()
-    jobs = Job.objects.filter(user=planner, job_date=day).order_by(
-        'status',
-        'route_order',
-        'appointment_type',
-        'id',
+    jobs = (
+        Job.objects.filter(user=planner, job_date=day)
+        .prefetch_related(
+            Prefetch('photos', queryset=JobPhoto.objects.order_by('created_at', 'id'))
+        )
+        .order_by(
+            'status',
+            'route_order',
+            'appointment_type',
+            'id',
+        )
     )
     pending = [j for j in jobs if j.status == Job.Status.PENDING]
     pending_ordered = sorted(
@@ -942,6 +975,92 @@ def update_notes(request, pk):
 
 @login_required
 @require_POST
+def upload_job_photos(request, pk):
+    """Attach photos to a job in any status (including complete)."""
+    job = _accessible_job(request, pk)
+    form = JobPhotoUploadForm(request.POST)
+    uploads = request.FILES.getlist('photos')
+    if not form.is_valid():
+        messages.error(request, 'Could not upload photos.')
+        return _safe_redirect(request)
+    try:
+        files = form.validated_files(uploads)
+    except ValidationError as exc:
+        messages.error(
+            request,
+            '; '.join(exc.messages) if getattr(exc, 'messages', None) else str(exc),
+        )
+        return _safe_redirect(request)
+
+    existing = job.photos.count()
+    room = max(0, 40 - existing)
+    if room == 0:
+        messages.error(request, 'This job already has the maximum of 40 photos.')
+        return _safe_redirect(request)
+    if len(files) > room:
+        files = files[:room]
+        messages.warning(
+            request,
+            f'Only {room} more photo(s) fit on this job — extras were skipped.',
+        )
+
+    created = 0
+    for upload in files:
+        JobPhoto.objects.create(
+            job=job,
+            image=upload,
+            uploaded_by=request.user,
+        )
+        created += 1
+
+    if created:
+        log_audit(
+            request,
+            AuditLog.Action.JOB_PHOTO_ADD,
+            message=f'Added {created} photo(s) to {job.geocode_display or job.location}',
+            subject=job.user or active_user(request),
+            job=job,
+            details={'count': created, 'status': job.status},
+        )
+        messages.success(
+            request,
+            f'Added {created} photo{"s" if created != 1 else ""}.',
+        )
+    return _safe_redirect(request)
+
+
+@login_required
+@require_POST
+def delete_job_photo(request, pk, photo_pk):
+    job = _accessible_job(request, pk)
+    photo = get_object_or_404(JobPhoto, pk=photo_pk, job=job)
+    photo.image.delete(save=False)
+    photo.delete()
+    log_audit(
+        request,
+        AuditLog.Action.JOB_PHOTO_DELETE,
+        message=f'Deleted a photo from {job.geocode_display or job.location}',
+        subject=job.user or active_user(request),
+        job=job,
+    )
+    messages.success(request, 'Photo removed.')
+    return _safe_redirect(request)
+
+
+@login_required
+@require_GET
+def job_photo_file(request, pk, photo_pk):
+    """Serve a job photo only to the owner / superuser (login required)."""
+    job = _accessible_job(request, pk)
+    photo = get_object_or_404(JobPhoto, pk=photo_pk, job=job)
+    if not photo.image:
+        raise Http404()
+    content_type = guess_type(photo.image.name)[0] or 'application/octet-stream'
+    return FileResponse(photo.image.open('rb'), content_type=content_type)
+
+
+@login_required
+@require_POST
 def mark_job(request, pk):
     planner = active_user(request)
     job = _user_job(request, pk)
@@ -1354,6 +1473,9 @@ def jobs_all(request):
 
     jobs = (
         Job.objects.select_related('user')
+        .prefetch_related(
+            Prefetch('photos', queryset=JobPhoto.objects.order_by('created_at', 'id'))
+        )
         .defer(
             'notes',
             'lat',

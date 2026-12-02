@@ -206,6 +206,41 @@ class Job(models.Model):
         return self.work_rate_display
 
 
+def job_photo_upload_to(instance, filename: str) -> str:
+    name = (filename or 'photo.jpg').replace('\\', '/').split('/')[-1]
+    stem = name.rsplit('.', 1)[0][:40] or 'photo'
+    ext = name.rsplit('.', 1)[-1].lower() if '.' in name else 'jpg'
+    if ext not in {'jpg', 'jpeg', 'png', 'webp', 'gif'}:
+        ext = 'jpg'
+    day = instance.job.job_date.isoformat() if instance.job_id and instance.job.job_date else 'unknown'
+    return f'job_photos/{day}/job_{instance.job_id}/{stem}.{ext}'
+
+
+class JobPhoto(models.Model):
+    """Site / completion photo attached to a job (any status)."""
+
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.CASCADE,
+        related_name='photos',
+    )
+    image = models.ImageField(upload_to=job_photo_upload_to)
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='uploaded_job_photos',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at', 'id']
+
+    def __str__(self):
+        return f'Photo {self.pk} for job {self.job_id}'
+
+
 class DayRoute(models.Model):
     """Saved road geometry + totals for a planned day (per user)."""
 
@@ -410,6 +445,8 @@ class AuditLog(models.Model):
         JOB_EDIT = 'job_edit', 'Job edit'
         UPDATE_APPOINTMENT = 'update_appointment', 'Update appointment'
         UPDATE_NOTES = 'update_notes', 'Update notes'
+        JOB_PHOTO_ADD = 'job_photo_add', 'Job photo add'
+        JOB_PHOTO_DELETE = 'job_photo_delete', 'Job photo delete'
         SETTINGS_UPDATE = 'settings_update', 'Settings update'
         VIEW_AS = 'view_as', 'View as engineer'
         STOP_VIEW_AS = 'stop_view_as', 'Stop view as'

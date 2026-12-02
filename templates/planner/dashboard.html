@@ -256,6 +256,8 @@
             {{ row.notes_form.notes }}
             <button type="submit" class="btn btn-tiny">Save note</button>
           </form>
+
+          {% include 'planner/_job_photos.html' with job=job next_path=request.path %}
         </div>
         <form method="post" action="{% url 'delete_job' job.pk %}" class="job-actions">
           {% csrf_token %}

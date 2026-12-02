@@ -15,6 +15,9 @@ case "$DB_ENGINE" in
     ;;
 esac
 
+MEDIA_DIR="${MEDIA_ROOT:-/data/media}"
+mkdir -p "$MEDIA_DIR"
+
 python manage.py migrate --noinput
 
 exec gunicorn config.wsgi:application \

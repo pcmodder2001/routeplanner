@@ -160,6 +160,41 @@ class JobNotesForm(forms.ModelForm):
         }
 
 
+class JobPhotoUploadForm(forms.Form):
+    """Validate one or more uploaded images for a job (any status)."""
+
+    MAX_FILES = 12
+    MAX_BYTES = 12 * 1024 * 1024
+    ALLOWED_CONTENT_TYPES = {
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+    }
+
+    def validated_files(self, files):
+        """Validate a list of UploadedFile objects and return accepted ones."""
+        if not files:
+            raise forms.ValidationError('Choose at least one photo.')
+        if len(files) > self.MAX_FILES:
+            raise forms.ValidationError(
+                f'You can upload at most {self.MAX_FILES} photos at a time.'
+            )
+        accepted = []
+        for upload in files:
+            content_type = (getattr(upload, 'content_type', '') or '').lower()
+            if content_type not in self.ALLOWED_CONTENT_TYPES:
+                raise forms.ValidationError(
+                    'Photos must be JPEG, PNG, WebP, or GIF.'
+                )
+            if upload.size and upload.size > self.MAX_BYTES:
+                raise forms.ValidationError(
+                    'Each photo must be 12 MB or smaller.'
+                )
+            accepted.append(upload)
+        return accepted
+
+
 class AdminJobEditForm(forms.ModelForm):
     """Superuser edit of any job from the all-jobs page."""
 
