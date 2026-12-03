@@ -288,6 +288,13 @@ LINE_TEST_CARDS = [
             ('Tests', 'PQT from the NTE or POI. A clear dial tone. FastTest LTOK.'),
             ('Far end', 'PQT to RUE, or PQT to FED. FED can stand in for RUE on a copper repair.'),
             ('Not this job', 'There is no VDSL closeout and no GEA. Do not complete the job on a SET.'),
+            (
+                'Field guides',
+                '- Finding a new copper E side\n'
+                '- Finding a spare pair from DP\n'
+                '\n'
+                'please click on the relevant guide to show more details.',
+            ),
         ],
     },
     {
@@ -303,6 +310,13 @@ LINE_TEST_CARDS = [
             ('Tests', 'PQT from the NTE or POI. A VDSL closeout test on PPP/DHCP. GEA FastTest with no fault found.'),
             ('Far end', 'PQT to RUE, or PQT to FED. FED can stand in for RUE on FTTC.'),
             ('Not this job', 'Do not look for a dial tone or an LTOK. Do not complete the job on a SET.'),
+            (
+                'Field guides',
+                '- Finding a new copper E side\n'
+                '- Finding a spare pair from DP\n'
+                '\n'
+                'please click on the relevant guide to show more details.',
+            ),
         ],
     },
     {
@@ -317,6 +331,13 @@ LINE_TEST_CARDS = [
             ('What it is', 'A data line. The copper pair still has to pass, then you prove the broadband.'),
             ('Tests', 'PQT to FED from the NTE or POI. A VDSL closeout test on PPP/DHCP. GEA FastTest.'),
             ('Not this job', 'Do not prove a dial tone or run an LTOK. A PQT to RUE is not the SOGEA test. Do not complete the job on a SET.'),
+            (
+                'Field guides',
+                '- Finding a new fibre E side\n'
+                '- Finding a spare pair from DP\n'
+                '\n'
+                'please click on the relevant guide to show more details.',
+            ),
         ],
     },
     {
@@ -341,6 +362,13 @@ LINE_TEST_CARDS = [
         'summary': 'A managed provide.',
         'facts': [
             ('What it is', 'Add the steps for a managed install here.'),
+            (
+                'Field guides',
+                '- Finding a new fibre E side\n'
+                '- Finding a spare pair from DP\n'
+                '\n'
+                'please click on the relevant guide to show more details.',
+            ),
         ],
     },
     {
@@ -353,6 +381,13 @@ LINE_TEST_CARDS = [
         'summary': 'A SOGEA SIM provide.',
         'facts': [
             ('What it is', 'Add the steps for a SOGEA SIM here.'),
+            (
+                'Field guides',
+                '- Finding a new fibre E side\n'
+                '- Finding a spare pair from DP\n'
+                '\n'
+                'please click on the relevant guide to show more details.',
+            ),
         ],
     },
     {
@@ -498,6 +533,166 @@ LINE_TEST_MENUS = {
 # Fault write-ups opened from a job card. A line that is only the button
 # name links here.
 LINE_TEST_DETAILS = (
+    {
+        'slug': 'copper-new-e-side',
+        'parent': 'copper-repair',
+        'parents': ('copper-repair', 'fttc-repair'),
+        'button': 'Finding a new copper E side',
+        'title': 'Finding a new copper E side',
+        'summary': 'When the working copper E side is dead or too poor, find a spare exchange-side pair at the PCP and jump it onto the customer D side.',
+        'sort_order': 201,
+        'facts': [
+            (
+                'What it is',
+                'The copper E side is the exchange side of the PCP. Those pairs come in from the exchange and land on the E side frame.\n'
+                '\n'
+                'The D side is the distribution side. That is the cable out to the DP and the customer.\n'
+                '\n'
+                'A jumper in the PCP joins one E side pair to one D side pair. If the E side is open, wet, or battery-crossed, you need a different copper E side onto the same D side.\n'
+                '\n'
+                'This is for copper and FTTC / OGEA jobs that still use a copper E side. SOGEA is digital and does not use a copper E side — use the fibre E side guide instead.',
+            ),
+            (
+                'When you need it',
+                '- The D side tests clean from the PCP towards the customer, but the line is still dead from the exchange.\n'
+                '- A PQT or SET from the PCP towards the exchange fails on the current E side.\n'
+                '- You have confirmed the jumper itself is not the fault.\n'
+                '- Records or the frame show a spare copper E side you can take.',
+            ),
+            (
+                'How to find one',
+                'At the PCP, identify the customer D side first and leave a clear tag on it.\n'
+                '\n'
+                'Confirm the current E side is the faulty leg. Lift the jumper and test the E side towards the exchange on its own.\n'
+                '\n'
+                'Look for a spare copper E side on the frame. Prefer a vacant pair in the same unit if you can.\n'
+                '\n'
+                'Before you use it:\n'
+                '- Check for foreign battery or AC.\n'
+                '- Check insulation resistance A-B, A-E and B-E.\n'
+                '- Check continuity / loop if the far end can be looped, or compare with a known good spare.\n'
+                '- Tone the pair if you need to prove which cable pair you are on.\n'
+                '\n'
+                'Jump the new E side onto the tagged D side. Keep the A and B the right way round.\n'
+                '\n'
+                'Retest from the NTE or from the PCP towards the customer. On copper, prove dial tone / LTOK. On FTTC / OGEA, prove the pair and the VDSL closeout.',
+            ),
+            (
+                'Watch for',
+                '- Do not steal a working neighbour’s E side.\n'
+                '- A spare that already has battery or noise is not spare.\n'
+                '- On FTTC / OGEA you still need the fibre path and tie jumper as well as a clean copper pair.\n'
+                '- Update the jumper record / frame mark-up so the next engineer can follow it.',
+            ),
+        ],
+    },
+    {
+        'slug': 'fibre-new-e-side',
+        'parent': 'sogea-repair',
+        'parents': ('sogea-repair', 'managed-install', 'sogea-sim'),
+        'button': 'Finding a new fibre E side',
+        'title': 'Finding a new fibre E side',
+        'summary': 'When the fibre E side or tie path is dead, find a spare fibre E side at the PCP and jump it onto the customer copper D side.',
+        'sort_order': 203,
+        'facts': [
+            (
+                'What it is',
+                'On SOGEA the broadband path is not copper from the exchange. The DSLAM sits in the fibre cabinet. Tie pairs bring VDSL into the PCP on the fibre E side.\n'
+                '\n'
+                'A jumper in the PCP joins that fibre E side to the customer copper D side.\n'
+                '\n'
+                'If the fibre E side has no sync or the wrong service, you need a different fibre E side onto the same D side. There is no copper E side on a SOGEA line.',
+            ),
+            (
+                'When you need it',
+                '- The copper D side passes a PQT, but the modem will not sync.\n'
+                '- Sync and the service ID are missing on the current fibre E side.\n'
+                '- The PCP jumper is present, but the E side port is dead or serving the wrong circuit.\n'
+                '- Records show a spare fibre E / tie pair you can take.',
+            ),
+            (
+                'How to find one',
+                'At the PCP, tag the customer copper D side first.\n'
+                '\n'
+                'Prove the current fibre E side. Check for sync and the service ID on that E side before you change anything.\n'
+                '\n'
+                'If the E side is dead, look for a spare fibre E side on the frame / tie field. Prefer a vacant port in the same block if you can.\n'
+                '\n'
+                'Before you use it:\n'
+                '- Confirm sync and the expected service ID on the spare E side.\n'
+                '- Check the jumper or crimp quality on the new path.\n'
+                '- Keep polarity correct when you land it on the D side.\n'
+                '\n'
+                'Jump the new fibre E side onto the tagged copper D side.\n'
+                '\n'
+                'Retest from the NTE. Prove a VDSL closeout and GEA / service as required for the job. On an install, prove the provide before you leave.',
+            ),
+            (
+                'Watch for',
+                '- Do not jump a live neighbour’s fibre E side.\n'
+                '- A clean copper D side with no sync is often the tie / fibre E side, not the drop.\n'
+                '- If no fibre E side has sync, the fault may be back towards the fibre cabinet, not in the PCP jumper.\n'
+                '- Update the frame mark-up / records so the next engineer can follow the change.',
+            ),
+        ],
+    },
+    {
+        'slug': 'copper-spare-pair-dp',
+        'parent': 'copper-repair',
+        'parents': (
+            'copper-repair',
+            'fttc-repair',
+            'sogea-repair',
+            'managed-install',
+            'sogea-sim',
+        ),
+        'button': 'Finding a spare pair from DP',
+        'title': 'Finding a spare pair from DP',
+        'summary': 'When the drop or the working D-side pair is bad, find a spare pair at the DP and cut the customer over.',
+        'sort_order': 202,
+        'facts': [
+            (
+                'What it is',
+                'The DP is the last network point before the customer drop. Pairs in the D-side cable land here, then a drop wire or UG feed runs to the house.\n'
+                '\n'
+                'A spare pair at the DP is an unused pair in that cable that still tests clean back to the PCP. You move the customer onto that pair when the working pair or the drop is faulty.',
+            ),
+            (
+                'When you need it',
+                '- The fault is between the DP and the customer, or the working pair is dead at the DP.\n'
+                '- You have proved the PCP jumper and the E side are good.\n'
+                '- Rewiring the same pair will not clear it, or the drop is damaged.\n'
+                '- Pair records or a visual check show spare pairs in the DP.',
+            ),
+            (
+                'How to find one',
+                'Identify the working pair and the customer drop. Tag both before you disturb anything.\n'
+                '\n'
+                'From the DP, test towards the PCP on the working pair so you know which way the fault is.\n'
+                '\n'
+                'Pick a spare pair from the DP block or bundle. Confirm it is vacant on the frame / pair list if you have it.\n'
+                '\n'
+                'Test the spare before you cut anyone over:\n'
+                '- Foreign battery and AC.\n'
+                '- Insulation A-B, A-E and B-E.\n'
+                '- Continuity back towards the PCP, or tone it out to the PCP and prove the same pair there.\n'
+                '- Capacitance / length sense-check against neighbouring pairs if the reading looks odd.\n'
+                '\n'
+                'At the PCP, jump that spare D side onto the correct E side (or the fibre E / tie path on a broadband job).\n'
+                '\n'
+                'At the DP, terminate the customer drop onto the spare pair. Keep polarity correct.\n'
+                '\n'
+                'Retest from the NTE. Prove tone / LTOK on copper, or sync / closeout on a broadband product, before you leave.',
+            ),
+            (
+                'Watch for',
+                '- A pair that is spare at the DP but already jumpered at the PCP is not free.\n'
+                '- Bridge taps are often old spares left joined. Disconnect them properly.\n'
+                '- Do not leave the old drop live on the faulty pair.\n'
+                '- Mark the DP and update the pair record so the change is visible next visit.',
+            ),
+        ],
+    },
     {
         'slug': 'sogea-hr',
         'parent': 'sogea-repair',
@@ -646,6 +841,52 @@ SOGEA_FAULT_LIST = (
     'please click on the relevant fault to show more details.'
 )
 
+COPPER_GUIDE_LIST = (
+    '- Finding a new copper E side\n'
+    '- Finding a spare pair from DP\n'
+    '\n'
+    'please click on the relevant guide to show more details.'
+)
+
+FTTC_GUIDE_LIST = COPPER_GUIDE_LIST
+
+SOGEA_FIELD_GUIDE_LIST = (
+    '- Finding a new fibre E side\n'
+    '- Finding a spare pair from DP\n'
+    '\n'
+    'please click on the relevant guide to show more details.'
+)
+
+INSTALL_FIELD_GUIDE_LIST = SOGEA_FIELD_GUIDE_LIST
+
+COPPER_GUIDE_SLUGS = (
+    'copper-new-e-side',
+    'copper-spare-pair-dp',
+)
+
+FIELD_GUIDE_SLUGS = (
+    'copper-new-e-side',
+    'fibre-new-e-side',
+    'copper-spare-pair-dp',
+)
+
+FIELD_GUIDE_LINKS = {
+    'copper-repair': COPPER_GUIDE_LIST,
+    'fttc-repair': FTTC_GUIDE_LIST,
+    'sogea-repair': SOGEA_FIELD_GUIDE_LIST,
+    'managed-install': INSTALL_FIELD_GUIDE_LIST,
+    'sogea-sim': INSTALL_FIELD_GUIDE_LIST,
+}
+
+
+def detail_parents(spec):
+    """Job cards that should link to this detail page."""
+    parents = spec.get('parents')
+    if parents:
+        return tuple(parents)
+    parent = spec.get('parent')
+    return (parent,) if parent else ()
+
 
 def line_test_home(cards):
     """The four squares on the first page. Install opens another set of cards."""
@@ -680,7 +921,7 @@ def line_test_parent(slug):
             return menu
     for spec in LINE_TEST_DETAILS:
         if spec['slug'] == slug:
-            return spec['parent']
+            return spec.get('parent') or (detail_parents(spec)[0] if detail_parents(spec) else None)
     return None
 
 
@@ -703,14 +944,19 @@ def detail_link_map(parent_slug):
 
     from planner.models import LineTestCard
 
-    slugs = [spec['slug'] for spec in LINE_TEST_DETAILS if spec['parent'] == parent_slug]
-    if not slugs:
+    specs = [
+        spec
+        for spec in LINE_TEST_DETAILS
+        if parent_slug in detail_parents(spec)
+    ]
+    if not specs:
         return {}
-    cards = {card.slug: card for card in LineTestCard.objects.filter(slug__in=slugs)}
+    cards = {
+        card.slug: card
+        for card in LineTestCard.objects.filter(slug__in=[spec['slug'] for spec in specs])
+    }
     links = {}
-    for spec in LINE_TEST_DETAILS:
-        if spec['parent'] != parent_slug:
-            continue
+    for spec in specs:
         href = reverse('line_test_job', args=[spec['slug']])
         names = [spec['button'], spec['title']]
         card = cards.get(spec['slug'])

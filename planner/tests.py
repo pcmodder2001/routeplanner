@@ -843,9 +843,36 @@ class LineTestLayoutTests(SimpleTestCase):
         self.assertIn('gea', [card.slug for card in jobs['sogea-repair']['guides']])
         self.assertEqual(line_test_parent('sogea-hr'), 'sogea-repair')
         self.assertEqual(line_test_parent('sogea-bridge-tap'), 'sogea-repair')
+        self.assertEqual(line_test_parent('copper-new-e-side'), 'copper-repair')
+        self.assertEqual(line_test_parent('copper-spare-pair-dp'), 'copper-repair')
+        from planner.line_help import detail_parents, LINE_TEST_DETAILS
+
+        copper_e = next(spec for spec in LINE_TEST_DETAILS if spec['slug'] == 'copper-new-e-side')
+        fibre_e = next(spec for spec in LINE_TEST_DETAILS if spec['slug'] == 'fibre-new-e-side')
+        spare = next(spec for spec in LINE_TEST_DETAILS if spec['slug'] == 'copper-spare-pair-dp')
+        self.assertEqual(detail_parents(copper_e), ('copper-repair', 'fttc-repair'))
+        self.assertEqual(
+            detail_parents(fibre_e),
+            ('sogea-repair', 'managed-install', 'sogea-sim'),
+        )
+        self.assertEqual(
+            detail_parents(spare),
+            (
+                'copper-repair',
+                'fttc-repair',
+                'sogea-repair',
+                'managed-install',
+                'sogea-sim',
+            ),
+        )
+        self.assertEqual(line_test_parent('fibre-new-e-side'), 'sogea-repair')
         self.assertEqual(line_test_return_path('fttc-repair', 'dc-voltage'), '/line-tests/fttc-repair/#dc-voltage')
         self.assertEqual(line_test_return_path('', 'copper-repair'), '/line-tests/copper-repair/')
         self.assertEqual(line_test_return_path('sogea-hr', 'sogea-hr'), '/line-tests/sogea-hr/')
+        self.assertEqual(
+            line_test_return_path('copper-new-e-side', 'copper-new-e-side'),
+            '/line-tests/copper-new-e-side/',
+        )
 
 
 class CopperFlowFormatTests(SimpleTestCase):
