@@ -3,6 +3,9 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    path('sw.js', views.service_worker, name='service_worker'),
+    path('offline/', views.offline_view, name='offline'),
+    path('pwa/precache.json', views.pwa_precache, name='pwa_precache'),
     path('login/', views.login_view, name='login'),
     path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),

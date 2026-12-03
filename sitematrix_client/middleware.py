@@ -21,6 +21,9 @@ SKIP_PREFIXES = (
     "/admin/",
     "/health",
     "/favicon.ico",
+    "/sw.js",
+    "/offline",
+    "/pwa/",
 )
 
 

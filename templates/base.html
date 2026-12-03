@@ -4,7 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#1f3d2a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Field Kit">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>{% block title %}Field Kit{% endblock %}</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/icon-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -13,6 +21,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated %}has-tabbar{% endif %} {% block body_class %}{% endblock %}">
+  <div id="offline-banner" class="offline-banner" hidden role="status">Offline — showing saved pages where available</div>
   {% if user.is_authenticated %}
   {% with url_name=request.resolver_match.url_name|default:"" %}
   <header class="topbar">
@@ -298,6 +307,55 @@
       if (e.key === 'Escape') setOpen(false);
     });
   })();
+  (function () {
+    const banner = document.getElementById('offline-banner');
+    function syncOnline() {
+      if (!banner) return;
+      banner.hidden = navigator.onLine;
+    }
+    window.addEventListener('online', syncOnline);
+    window.addEventListener('offline', syncOnline);
+    syncOnline();
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(function (reg) {
+        function askPrecache(worker) {
+          if (!worker || !navigator.onLine) return;
+          {% if user.is_authenticated %}
+          var channel = new MessageChannel();
+          channel.port1.onmessage = function (event) {
+            if (event.data && event.data.ok) {
+              try {
+                sessionStorage.setItem('fieldkit-precache', String(Date.now()));
+              } catch (err) {}
+            }
+          };
+          worker.postMessage({ type: 'PRECACHE' }, [channel.port2]);
+          {% endif %}
+        }
+        if (reg.active) askPrecache(reg.active);
+        navigator.serviceWorker.ready.then(function (ready) {
+          askPrecache(ready.active);
+        });
+        // Refresh the offline pack about once a day while online.
+        try {
+          var last = Number(sessionStorage.getItem('fieldkit-precache') || 0);
+          if (!last || (Date.now() - last) > 20 * 60 * 60 * 1000) {
+            navigator.serviceWorker.ready.then(function (ready) {
+              askPrecache(ready.active);
+            });
+          }
+        } catch (err) {}
+      }).catch(function () {});
+    });
+    window.addEventListener('online', function () {
+      if (!navigator.serviceWorker.controller) return;
+      {% if user.is_authenticated %}
+      navigator.serviceWorker.controller.postMessage({ type: 'PRECACHE' });
+      {% endif %}
+    });
+  }
   </script>
   {% block scripts %}{% endblock %}
 </body>

@@ -1,10 +1,12 @@
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from mimetypes import guess_type
+from pathlib import Path
 from urllib.parse import urlencode
 
 import json
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import (
     authenticate,
@@ -29,6 +31,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .acting import (
@@ -147,6 +150,51 @@ def _safe_redirect(request, fallback: str = 'dashboard'):
 
 def _superuser_required(user):
     return user.is_authenticated and user.is_superuser
+
+
+@never_cache
+@require_GET
+def service_worker(request):
+    """Serve the PWA service worker from the site root so it can control all pages."""
+    path = Path(settings.BASE_DIR) / 'static' / 'js' / 'sw.js'
+    if not path.is_file():
+        raise Http404()
+    response = FileResponse(path.open('rb'), content_type='application/javascript')
+    response['Service-Worker-Allowed'] = '/'
+    response['Cache-Control'] = 'no-cache'
+    return response
+
+
+@require_GET
+def offline_view(request):
+    """Fallback page when the phone has no signal and the page is not cached."""
+    return render(request, 'planner/offline.html')
+
+
+@login_required
+@require_GET
+def pwa_precache(request):
+    """URLs the service worker should download once for offline use."""
+    # Only the pages that matter with no signal.
+    urls = [
+        '/',
+        '/offline/',
+        '/phones/',
+        '/line-tests/',
+    ]
+    for slug in (
+        LineTestCard.objects.order_by('sort_order', 'id').values_list('slug', flat=True)
+    ):
+        urls.append(f'/line-tests/{slug}/')
+    # Keep stable order and drop duplicates.
+    seen = set()
+    unique = []
+    for url in urls:
+        if url in seen:
+            continue
+        seen.add(url)
+        unique.append(url)
+    return JsonResponse({'urls': unique})
 
 
 @require_http_methods(['GET', 'POST'])

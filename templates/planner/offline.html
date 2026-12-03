@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f3d2a">
+  <title>Offline · Field Kit</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <style>
+    .offline-wrap {
+      max-width: 28rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 4rem;
+    }
+    .offline-card {
+      background: #fff;
+      border: 1px solid var(--line, #c5d0c4);
+      border-left: 4px solid var(--primary, #1f3d2a);
+      border-radius: 14px;
+      padding: 1.25rem 1.2rem;
+      box-shadow: 0 10px 30px rgba(20, 32, 25, 0.08);
+    }
+    .offline-card h1 {
+      margin: 0 0 0.5rem;
+      font-size: 1.35rem;
+    }
+    .offline-card p {
+      margin: 0 0 0.75rem;
+      color: var(--muted, #4d5c54);
+      line-height: 1.45;
+    }
+    .offline-card ul {
+      margin: 0 0 1rem;
+      padding-left: 1.1rem;
+      color: var(--ink, #142019);
+    }
+    .offline-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="offline-wrap">
+    <div class="offline-card">
+      <h1>You’re offline</h1>
+      <p>No signal right now. Field Kit keeps Today, Tests, and Phones ready offline after you’ve opened the app online once.</p>
+      <ul>
+        <li>Today’s job list</li>
+        <li>Line tests and field guides</li>
+        <li>Phone numbers</li>
+        <li>Maps, uploads, and saving changes still need a connection</li>
+      </ul>
+      <div class="offline-actions">
+        <button type="button" class="btn btn-primary" onclick="location.reload()">Try again</button>
+        <a class="btn btn-ghost" href="/">Today</a>
+        <a class="btn btn-ghost" href="/line-tests/">Tests</a>
+        <a class="btn btn-ghost" href="/phones/">Phone</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

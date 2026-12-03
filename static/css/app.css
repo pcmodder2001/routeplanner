@@ -17,6 +17,18 @@
   --mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  padding: 0.45rem 1rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #f4f7f2;
+  background: #6b4f1d;
+}
+
 * { box-sizing: border-box; }
 
 html, body {
