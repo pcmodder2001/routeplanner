@@ -25,7 +25,7 @@ services:
       SITEMATRIX_API_URL: "${SITEMATRIX_API_URL:-https://www.sitematrix.co.uk}"
       SITEMATRIX_API_KEY: "${SITEMATRIX_API_KEY:-}"
       SITEMATRIX_FAIL_OPEN: "${SITEMATRIX_FAIL_OPEN:-1}"
-      SITEMATRIX_SITE_NAME: "${SITEMATRIX_SITE_NAME:-Route Planner}"
+      SITEMATRIX_SITE_NAME: "${SITEMATRIX_SITE_NAME:-Field Kit}"
       SITEMATRIX_TIMEOUT: "${SITEMATRIX_TIMEOUT:-3}"
       # Optional: traffic-aware times (Google) or ORS road times
       GOOGLE_MAPS_API_KEY: "${GOOGLE_MAPS_API_KEY:-}"

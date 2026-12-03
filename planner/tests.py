@@ -736,7 +736,7 @@ class ContactDirectoryTests(SimpleTestCase):
         self.assertGreater(len(rows), 60)
         stored = next(row for row in seed_contact_dicts() if row['name'] == 'DCOE')
         self.assertEqual(stored['number'], '08006781111')
-        self.assertEqual(stored['group'], 'openreach')
+        self.assertEqual(stored['group'], 'network')
 
     def test_search_finds_a_use_on_the_main_card(self):
         names = [row['name'] for group in self._cards('sogea') for row in group['rows']]

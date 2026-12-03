@@ -2224,11 +2224,11 @@ def van_kit_pdf(request):
         rightMargin=16 * mm,
         topMargin=16 * mm,
         bottomMargin=16 * mm,
-        title=f'Openreach stores items — {label}',
+        title=f'Stores — {label}',
     )
     styles = getSampleStyleSheet()
     story = [
-        Paragraph('Openreach stores items', styles['Heading1']),
+        Paragraph('Stores', styles['Heading1']),
         Paragraph(f'{label} · {items.count()} item(s)', styles['Normal']),
         Spacer(1, 8 * mm),
     ]
@@ -2261,7 +2261,7 @@ def van_kit_pdf(request):
     story.append(table)
     doc.build(story)
 
-    filename = f'openreach-stores-items-{filter_key}.pdf'
+    filename = f'stores-items-{filter_key}.pdf'
     response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
     response['Content-Disposition'] = f'attachment; filename="{filename}"'
     return response

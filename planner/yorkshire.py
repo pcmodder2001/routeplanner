@@ -1,6 +1,6 @@
-"""Current Openreach exchanges in Yorkshire telephone areas.
+"""Current Yorkshire telephone-area exchanges.
 
-Names, dialling-area codes, and Openreach exchange codes. Compiled from
+Names, dialling-area codes, and exchange codes. Compiled from
 public exchange-area lists in November 2026. This is a reference list to
 pick from. Nothing is treated as already on an OBAS card.
 """

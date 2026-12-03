@@ -707,7 +707,7 @@ LINE_TEST_DETAILS = (
                 '\n'
                 '- The pair can still look acceptable and still be too poor for VDSL.\n'
                 '- It is usually a joint, a crimp, or water in the cable.\n'
-                '- Openreach calls this an HR fault.',
+                '- This is usually logged as an HR fault.',
             ),
             (
                 'What you see',

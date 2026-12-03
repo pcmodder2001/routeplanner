@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>{% block title %}Route Planner{% endblock %}</title>
+  <title>{% block title %}Field Kit{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -18,10 +18,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="{% url 'dashboard' %}">
-        <span class="brand-mark">RP</span>
+        <span class="brand-mark">FK</span>
         <span class="brand-text">
-          <strong>Route Planner</strong>
-          <small>Day routes</small>
+          <strong>Field Kit</strong>
+          <small>Jobs, routes &amp; kit</small>
         </span>
       </a>
       <nav class="nav" aria-label="Sections">
@@ -59,10 +59,10 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="{% url 'dashboard' %}">
-        <span class="brand-mark">RP</span>
+        <span class="brand-mark">FK</span>
         <span class="brand-text">
-          <strong>Route Planner</strong>
-          <small>Day routes</small>
+          <strong>Field Kit</strong>
+          <small>Jobs, routes &amp; kit</small>
         </span>
       </a>
     </div>
@@ -223,23 +223,23 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <span>Today</span>
     </a>
-    <a href="{% url 'jobs_all' %}" class="tab{% if url_name == 'jobs_all' or url_name == 'job_admin_edit' %} is-active{% endif %}" {% if url_name == 'jobs_all' or url_name == 'job_admin_edit' %}aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-      <span>Jobs</span>
+    <a href="{% url 'line_tests' %}" class="tab{% if url_name == 'line_tests' or url_name == 'line_test_job' %} is-active{% endif %}" {% if url_name == 'line_tests' or url_name == 'line_test_job' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v4H9zM8 7h8l1 3v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l1-3z"/><path d="M10 12h4M10 16h4"/></svg>
+      <span>Tests</span>
     </a>
     <a href="{% url 'earnings' %}" class="tab{% if url_name == 'earnings' %} is-active{% endif %}" {% if url_name == 'earnings' %}aria-current="page"{% endif %}>
       <span class="tab-glyph" aria-hidden="true">£</span>
       <span>Pay</span>
     </a>
+    <a href="{% url 'phones' %}" class="tab{% if url_name == 'phones' %} is-active{% endif %}" {% if url_name == 'phones' %}aria-current="page"{% endif %}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.6 4-2 1.2a12 12 0 0 0 5.2 5.2L16.2 11 20 12.6V16a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 3z"/></svg>
+      <span>Phone</span>
+    </a>
     <a href="{% url 'obas' %}" class="tab{% if url_name == 'obas' %} is-active{% endif %}" {% if url_name == 'obas' %}aria-current="page"{% endif %}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
       <span>OBAS</span>
     </a>
-    <a href="{% url 'phones' %}" class="tab{% if url_name == 'phones' %} is-active{% endif %}" {% if url_name == 'phones' %}aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l1.6 4-2 1.2a12 12 0 0 0 5.2 5.2L16.2 11 20 12.6V16a2 2 0 0 1-2.2 2A15 15 0 0 1 5 6.2 2 2 0 0 1 7 3z"/></svg>
-      <span>Phones</span>
-    </a>
-    <button type="button" class="tab{% if url_name == 'line_tests' or url_name == 'line_test_job' or url_name == 'settings' or url_name == 'engineers' or url_name == 'bulk_pastes' or url_name == 'bulk_paste_detail' or url_name == 'audit_logs' or url_name == 'van_kit' %} is-active{% endif %}" id="nav-more" aria-expanded="false" aria-controls="nav-more-sheet">
+    <button type="button" class="tab{% if url_name == 'jobs_all' or url_name == 'job_admin_edit' or url_name == 'settings' or url_name == 'engineers' or url_name == 'bulk_pastes' or url_name == 'bulk_paste_detail' or url_name == 'audit_logs' or url_name == 'van_kit' %} is-active{% endif %}" id="nav-more" aria-expanded="false" aria-controls="nav-more-sheet">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
       <span>More</span>
     </button>
@@ -250,7 +250,7 @@
         <strong>More</strong>
         <button type="button" class="more-close" data-close-more aria-label="Close">×</button>
       </div>
-      <a class="more-link{% if url_name == 'line_tests' or url_name == 'line_test_job' %} is-active{% endif %}" href="{% url 'line_tests' %}">Line tests</a>
+      <a class="more-link{% if url_name == 'jobs_all' or url_name == 'job_admin_edit' %} is-active{% endif %}" href="{% url 'jobs_all' %}">Jobs</a>
       <a class="more-link{% if url_name == 'settings' %} is-active{% endif %}" href="{% url 'settings' %}">Start point</a>
       {% if user.is_superuser %}
       <p class="more-label">Manage</p>
