@@ -8,6 +8,11 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('engineers/', views.engineers_view, name='engineers'),
     path('engineers/<int:user_id>/view/', views.view_as_user, name='view_as_user'),
+    path(
+        'engineers/<int:user_id>/password/',
+        views.reset_engineer_password,
+        name='reset_engineer_password',
+    ),
     path('engineers/stop/', views.stop_view_as, name='stop_view_as'),
     path('van-kit/', views.van_kit, name='van_kit'),
     path('van-kit/pdf/', views.van_kit_pdf, name='van_kit_pdf'),

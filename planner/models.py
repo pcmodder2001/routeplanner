@@ -450,6 +450,7 @@ class AuditLog(models.Model):
         SETTINGS_UPDATE = 'settings_update', 'Settings update'
         VIEW_AS = 'view_as', 'View as engineer'
         STOP_VIEW_AS = 'stop_view_as', 'Stop view as'
+        PASSWORD_RESET = 'password_reset', 'Password reset'
         VAN_KIT_SCAN = 'van_kit_scan', 'Van kit scan'
         VAN_KIT_TOGGLE = 'van_kit_toggle', 'Van kit toggle'
         VAN_KIT_RESET = 'van_kit_reset', 'Van kit reset ordered'

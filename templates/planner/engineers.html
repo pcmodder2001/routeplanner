@@ -6,7 +6,7 @@
 <section class="hero-bar">
   <div>
     <h1>Engineers</h1>
-    <p class="lede">Open an account to see their jobs and route as they do.</p>
+    <p class="lede">Open an account to see their jobs and route as they do. Reset a password if someone gets locked out.</p>
   </div>
 </section>
 
@@ -64,6 +64,7 @@
         <button type="submit" class="btn btn-primary">View route</button>
       </form>
       {% endif %}
+      <a class="btn btn-ghost" href="{% url 'reset_engineer_password' eng.pk %}">Reset password</a>
     </div>
   </li>
   {% endfor %}

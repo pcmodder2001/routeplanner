@@ -98,6 +98,42 @@ class RegisterForm(forms.Form):
         )
 
 
+class AdminResetPasswordForm(forms.Form):
+    """Superuser sets a new password for an engineer account."""
+
+    password1 = forms.CharField(
+        label='New password',
+        widget=forms.PasswordInput(
+            attrs={
+                'class': 'input',
+                'placeholder': 'New password',
+                'autocomplete': 'new-password',
+                'autofocus': True,
+            }
+        ),
+    )
+    password2 = forms.CharField(
+        label='Confirm password',
+        widget=forms.PasswordInput(
+            attrs={
+                'class': 'input',
+                'placeholder': 'Confirm password',
+                'autocomplete': 'new-password',
+            }
+        ),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get('password1')
+        p2 = cleaned.get('password2')
+        if p1 and p2 and p1 != p2:
+            self.add_error('password2', 'Passwords do not match.')
+        if p1:
+            validate_password(p1)
+        return cleaned
+
+
 class JobForm(forms.ModelForm):
     class Meta:
         model = Job

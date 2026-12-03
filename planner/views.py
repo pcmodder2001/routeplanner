@@ -6,8 +6,15 @@ from urllib.parse import urlencode
 import json
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import (
+    authenticate,
+    get_user_model,
+    login,
+    logout,
+    update_session_auth_hash,
+)
 from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import Lower
@@ -45,6 +52,7 @@ from .bulk_parse import (
 from .earnings import daily_breakdown, summarise_jobs
 from .forms import (
     AdminJobEditForm,
+    AdminResetPasswordForm,
     AppointmentTypeForm,
     JobForm,
     JobNotesForm,
@@ -284,6 +292,53 @@ def view_as_user(request, user_id: int):
         )
         messages.info(request, f'Viewing as {other.username}.')
     return redirect('dashboard')
+
+
+def _logout_other_sessions(user, keep_session_key: str | None = None):
+    """Drop signed-in sessions for this user so the new password is required."""
+    for session in Session.objects.all():
+        if keep_session_key and session.session_key == keep_session_key:
+            continue
+        data = session.get_decoded()
+        if str(data.get('_auth_user_id')) == str(user.pk):
+            session.delete()
+
+
+@login_required
+@user_passes_test(_superuser_required)
+@require_http_methods(['GET', 'POST'])
+def reset_engineer_password(request, user_id: int):
+    """Superuser sets a new password for an engineer."""
+    User = get_user_model()
+    engineer = get_object_or_404(User, pk=user_id, is_active=True)
+    form = AdminResetPasswordForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        engineer.set_password(form.cleaned_data['password1'])
+        engineer.save(update_fields=['password'])
+        if engineer.pk == request.user.pk:
+            update_session_auth_hash(request, engineer)
+        else:
+            _logout_other_sessions(engineer)
+        log_audit(
+            request,
+            AuditLog.Action.PASSWORD_RESET,
+            message=f'Password reset for {engineer.username}',
+            subject=engineer,
+        )
+        messages.success(
+            request,
+            f'Password updated for {engineer.username}. '
+            'They will need to sign in with the new password.',
+        )
+        return redirect('engineers')
+    return render(
+        request,
+        'planner/reset_password.html',
+        {
+            'form': form,
+            'engineer': engineer,
+        },
+    )
 
 
 @login_required

@@ -433,14 +433,49 @@ a { color: var(--primary); }
 
 .engineer-action {
   justify-self: end;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  min-width: 8.5rem;
 }
 
 .engineer-action .btn {
   white-space: nowrap;
+  text-align: center;
 }
 
 .engineer-action form {
   margin: 0;
+}
+
+.reset-password-form {
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.reset-password-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.reset-password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
 .visually-hidden {
